@@ -79,7 +79,11 @@ class _ProfileSheetState extends State<ProfileSheet> {
             // Name / guest label
             if (loggedIn) ...[
               Text(
-                authService.username ?? '',
+                // A Telegram account's generated name means nothing to its
+                // owner.
+                (authService.username ?? '').startsWith('tg-')
+                    ? l10n.telegramAccount
+                    : authService.username ?? '',
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium

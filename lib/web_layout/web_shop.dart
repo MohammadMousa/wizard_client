@@ -52,12 +52,23 @@ class _WebShopState extends State<WebShop> {
   WizardOrder? _last;
   int? _storeId;
   String? _token;
+  late final OrderFlowController _flow = context.read<OrderFlowController>();
+  int _seenOrders = 0;
+
+  void _onOrderPlaced() {
+    if (_flow.ordersPlaced == _seenOrders) return;
+    _seenOrders = _flow.ordersPlaced;
+    final store = _storeId;
+    if (mounted && store != null) _loadLast(store, _token);
+  }
 
   @override
   void initState() {
     super.initState();
     storeConfigService.addListener(_refresh);
     authService.addListener(_refresh);
+    _seenOrders = _flow.ordersPlaced;
+    _flow.addListener(_onOrderPlaced);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refresh();
       if (widget.focusSearch) _searchFocus.requestFocus();
@@ -68,6 +79,7 @@ class _WebShopState extends State<WebShop> {
   void dispose() {
     storeConfigService.removeListener(_refresh);
     authService.removeListener(_refresh);
+    _flow.removeListener(_onOrderPlaced);
     _debounce?.cancel();
     _search.dispose();
     _searchFocus.dispose();

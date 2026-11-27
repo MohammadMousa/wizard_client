@@ -13,6 +13,7 @@ import '../models/product.dart';
 import '../models/product_page.dart';
 import '../models/quote.dart';
 import '../models/store.dart';
+import '../models/telegram_request.dart';
 import 'api_exceptions.dart';
 import 'app_info.dart';
 
@@ -219,6 +220,75 @@ class ApiClient {
           jsonDecode(resp.body) as Map<String, dynamic>);
     }
     throw _loginFailure(resp);
+  }
+
+  // ---- Telegram sign-in (docs/telegram-signin.md in the backend) ------
+
+  /// Whether the server can sign customers in with Telegram; null when it
+  /// could not be asked.
+  Future<bool?> telegramSignInOffered() async {
+    try {
+      final resp = await _send(
+          () => _http.get(_uri('/api/public/deployment'), headers: _headers()));
+      if (resp.statusCode != 200) return null;
+      return (jsonDecode(resp.body) as Map)['telegramSignIn'] == true;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sent once: a repeat would use up one of the visitor's limited starts.
+  Future<TelegramRequest> telegramStart(
+      {required String phone, required String language}) async {
+    final resp = await _once(() => _http.post(
+          _uri('/api/auth/telegram/start'),
+          headers: _headers(),
+          body: jsonEncode(
+              {..._company(), 'phone': phone, 'language': language}),
+        ));
+    if (resp.statusCode != 200) throw _telegramFailure(resp);
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    return TelegramRequest(
+        body['requestId'] as String, body['botLink'] as String?,
+        codeSent: body['codeSent'] == true);
+  }
+
+  /// Sent once: the code works once, and a wrong one counts as an attempt.
+  Future<AuthSession> telegramVerify(String requestId, String code,
+      {Map<String, String>? sessionProperties}) async {
+    final resp = await _once(() => _http.post(
+          _uri('/api/auth/telegram/verify'),
+          headers: _headers(),
+          body: jsonEncode({
+            'requestId': requestId,
+            'code': code,
+            'appVersion': AppInfo.version,
+            if (sessionProperties != null)
+              'sessionProperties': sessionProperties,
+          }),
+        ));
+    if (resp.statusCode != 200) throw _telegramFailure(resp);
+    return AuthSession.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
+  Future<http.Response> _once(Future<http.Response> Function() request) async {
+    try {
+      return await request().timeout(const Duration(seconds: 20));
+    } catch (e) {
+      throw NetworkException(e);
+    }
+  }
+
+  TelegramSignInException _telegramFailure(http.Response resp) {
+    var code = '';
+    int? attemptsLeft;
+    try {
+      final body = jsonDecode(resp.body) as Map<String, dynamic>;
+      code = body['error']?.toString() ?? '';
+      attemptsLeft = (body['attemptsLeft'] as num?)?.toInt();
+    } catch (_) {}
+    return TelegramSignInException(
+        resp.statusCode, _extractMessage(resp), code, attemptsLeft);
   }
 
   // POST /api/auth/guest — Shopping mode only, creates throwaway account
@@ -536,12 +606,19 @@ class ApiClient {
   void _throwIfCouponRejected(http.Response resp, String msg) {
     if (resp.statusCode != 422) return;
     String code = '';
+    String? reason;
+    double? minimumAmount;
     try {
       final body = jsonDecode(resp.body);
-      if (body is Map && body['error'] != null) code = body['error'].toString();
+      if (body is Map) {
+        if (body['error'] != null) code = body['error'].toString();
+        reason = body['reason']?.toString();
+        minimumAmount = (body['minimumAmount'] as num?)?.toDouble();
+      }
     } catch (_) {}
     if (code == 'SHIPPING_NOT_AVAILABLE') {
-      throw ShippingNotAvailableException(422, msg);
+      throw ShippingNotAvailableException(422, msg,
+          reason: reason, minimumAmount: minimumAmount);
     }
     throw CouponRejectedException(422, msg, code);
   }

@@ -43,6 +43,9 @@ final sent = <String, Map>{};
 ApiClient server() => ApiClient(
     baseUrl: 'http://x',
     httpClient: MockClient((req) async {
+      if (req.method == 'GET') {
+        return http.Response('{"telegramSignIn": false}', 200);
+      }
       sent[req.url.path] = jsonDecode(req.body) as Map;
       return http.Response(
         jsonEncode({

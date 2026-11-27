@@ -91,13 +91,24 @@ class ShippingOption {
   final bool available;
   final String? reason;
 
+  /// With BELOW_MINIMUM: the order amount free delivery starts at.
+  final double? minimumAmount;
+
   const ShippingOption({
     required this.method,
     required this.amount,
     required this.requiresAddress,
     required this.available,
     this.reason,
+    this.minimumAmount,
   });
+
+  /// The branch has switched this method off: it is not shown at all.
+  bool get switchedOff => !available && reason == 'DISABLED';
+
+  /// Can be chosen now: available, or only waiting for an address, which the
+  /// checkout screen itself provides.
+  bool get selectable => available || reason == 'ADDRESS_REQUIRED';
 
   factory ShippingOption.fromJson(Map<String, dynamic> j) => ShippingOption(
         method: (j['method'] ?? '').toString(),
@@ -105,5 +116,6 @@ class ShippingOption {
         requiresAddress: j['requiresAddress'] == true,
         available: j['available'] == true,
         reason: j['reason']?.toString(),
+        minimumAmount: (j['minimumAmount'] as num?)?.toDouble(),
       );
 }

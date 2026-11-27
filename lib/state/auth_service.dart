@@ -112,6 +112,20 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Signs in with the code the shop's Telegram bot sent.
+  Future<void> loginWithTelegram(
+      ApiClient api, String requestId, String code) async {
+    final browsingStoreId = storeConfigService.storeId;
+    final currentMode = browsingModeService.mode.name.toUpperCase();
+    final device = await DeviceInfoService.load();
+    final session = await api.telegramVerify(requestId, code,
+        sessionProperties: {'mode': currentMode, ...device});
+    _applySession(session, tokenOverride: session.token);
+    await LocalPrefs.setAuthToken(session.token!);
+    await _keepBrowsingStore(api, browsingStoreId);
+    notifyListeners();
+  }
+
   /// A new session starts on the company's default branch. The customer's cart
   /// was priced at the branch they were browsing, so the session moves there;
   /// otherwise the order would silently go to the default branch. If that

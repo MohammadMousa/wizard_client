@@ -30,10 +30,28 @@ class CouponRejectedException extends ApiException {
   const CouponRejectedException(super.statusCode, super.message, this.code);
 }
 
-/// 422 SHIPPING_NOT_AVAILABLE on order creation: a rule blocks the chosen
-/// delivery (not used by the server yet, but handled).
+/// 422 SHIPPING_NOT_AVAILABLE on order creation: a branch rule blocks the
+/// chosen method. [reason] is the same code a quote's option carries.
 class ShippingNotAvailableException extends ApiException {
-  const ShippingNotAvailableException(super.statusCode, super.message);
+  final String? reason;
+  final double? minimumAmount;
+  const ShippingNotAvailableException(super.statusCode, super.message,
+      {this.reason, this.minimumAmount});
+}
+
+/// A refused Telegram sign-in. [code] is the server's error code.
+class TelegramSignInException extends ApiException {
+  final String code;
+  final int? attemptsLeft;
+  const TelegramSignInException(
+      super.statusCode, super.message, this.code, this.attemptsLeft);
+
+  /// The request is spent: the customer starts from the button again.
+  bool get mustStartAgain => const {
+        'TOO_MANY_ATTEMPTS',
+        'CODE_EXPIRED',
+        'REQUEST_NOT_FOUND',
+      }.contains(code);
 }
 
 /// 403 SUBSCRIPTION_SUSPENDED on order creation. The UI shows its own text:

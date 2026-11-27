@@ -271,6 +271,9 @@ class OrderFlowController extends ChangeNotifier {
   /// list, the cart's job is done. Left untouched on failure so a 409
   /// (item went unsellable between quote and checkout) can be resolved
   /// and retried with the same items.
+  /// Counts orders placed in this run, so "order again" knows to reload.
+  int ordersPlaced = 0;
+
   Future<WizardOrder> checkout() async {
     // Reset if there's ANY existing order — idempotent retry only applies
     // when createOrder itself failed (threw) and order is still null.
@@ -298,6 +301,7 @@ class OrderFlowController extends ChangeNotifier {
       couponCode = null;
       shippingMethod = null;
       lastError = null;
+      ordersPlaced++;
       return order!;
     } on ApiException catch (e) {
       lastError = e.message;

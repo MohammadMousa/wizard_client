@@ -41,12 +41,23 @@ class _HomeScreenState extends State<HomeScreen> {
   WizardOrder? _last;
   int? _storeId;
   String? _token;
+  late final OrderFlowController _flow = context.read<OrderFlowController>();
+  int _seenOrders = 0;
+
+  void _onOrderPlaced() {
+    if (_flow.ordersPlaced == _seenOrders) return;
+    _seenOrders = _flow.ordersPlaced;
+    final store = _storeId;
+    if (mounted && store != null) _loadLastOrder(store, _token);
+  }
 
   @override
   void initState() {
     super.initState();
     storeConfigService.addListener(_refresh);
     authService.addListener(_refresh);
+    _seenOrders = _flow.ordersPlaced;
+    _flow.addListener(_onOrderPlaced);
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
   }
 
@@ -54,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     storeConfigService.removeListener(_refresh);
     authService.removeListener(_refresh);
+    _flow.removeListener(_onOrderPlaced);
     super.dispose();
   }
 

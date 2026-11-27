@@ -10,6 +10,7 @@ import '../state/auth_service.dart';
 import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
 import '../utils/money.dart';
+import '../utils/shipping.dart';
 import 'address_form_screen.dart';
 import 'addresses_screen.dart';
 import '../widgets/page_column.dart';
@@ -81,10 +82,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return null;
   }
 
-  String _reasonText(AppLocalizations l10n, String? reason) {
+  String _reasonText(AppLocalizations l10n, String? reason,
+      {double? minimumAmount}) {
     switch (reason) {
       case 'ADDRESS_REQUIRED':
         return l10n.shipAddressRequired;
+      case 'LOCATION_NOT_COVERED':
+        return l10n.shipLocationNotCovered;
+      case 'BELOW_MINIMUM':
+        return minimumAmount == null
+            ? l10n.shipNotAvailable
+            : l10n.shipBelowMinimum(formatMoney(
+                minimumAmount, storeConfigService.storeCurrency));
+      case 'DISABLED':
+        return l10n.shipDisabled;
       default:
         return l10n.shipNotAvailable;
     }
@@ -154,11 +165,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final nav = Navigator.of(context);
     setState(() => _placing = true);
     try {
+      // Always name the method the screen shows: where pickup is off, an
+      // order without one is refused.
+      final options = flow.quote?.shippingOptions;
+      if (options != null) {
+        final method = effectiveShipping(options, flow.shippingMethod)?.method;
+        if (method != null) flow.setShippingMethod(method);
+      }
       final order = await flow.checkout();
       if (!mounted) return;
       nav.pushReplacementNamed(Routes.invoice, arguments: order.orderId);
-    } on ShippingNotAvailableException {
-      _snack(l10n.shipErrNotAvailable);
+    } on ShippingNotAvailableException catch (e) {
+      _snack(e.reason == null
+          ? l10n.shipErrNotAvailable
+          : _reasonText(l10n, e.reason, minimumAmount: e.minimumAmount));
       await flow.setAddress(flow.addressId); // refresh the options
     } on CouponRejectedException catch (e) {
       await flow.removeCoupon();
@@ -182,13 +202,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final quote = flow.quote;
     final currency = context.watch<StoreConfigService>().storeCurrency;
     final options = quote?.shippingOptions;
-    final method = flow.shippingMethod ?? 'PICKUP';
-    ShippingOption? current;
-    if (options != null) {
-      for (final o in options) {
-        if (o.method == method) current = o;
-      }
-    }
+    final current = options == null
+        ? null
+        : effectiveShipping(options, flow.shippingMethod);
+    final method = current?.method ?? flow.shippingMethod ?? 'PICKUP';
     final shippingAmount = current?.amount ?? 0.0;
     final selectedAddress = _selected(flow);
     final delivery = method == 'FREE_SHIPPING';
@@ -198,7 +215,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         quote.total > 0 &&
         (options == null || (current?.available ?? false));
 
-    return Scaffold(
+    // Leaving while the order is being created would leave the invoice that
+    // follows with nothing behind it.
+    return PopScope(
+      canPop: !_placing,
+      child: Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutTitle)),
       body: PageColumn(child: _loading
           ? Center(
@@ -234,14 +255,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         if (options == null)
                           Text(l10n.shipUnavailableNotice,
                               style: TextStyle(color: scheme.error))
+                        else if (options.every((o) => o.switchedOff))
+                          Text(l10n.shipNoneAvailable,
+                              style: TextStyle(color: scheme.error))
                         else
-                          for (final o in options)
+                          for (final o in options.where((o) => !o.switchedOff))
                             _MethodCard(
                               title: _methodTitle(l10n, o.method),
                               hint: o.available ||
                                       o.reason == 'ADDRESS_REQUIRED'
                                   ? _methodHint(l10n, o.method)
-                                  : _reasonText(l10n, o.reason),
+                                  : _reasonText(l10n, o.reason,
+                                      minimumAmount: o.minimumAmount),
                               note: !o.available &&
                                       o.reason == 'ADDRESS_REQUIRED' &&
                                       method == o.method
@@ -361,6 +386,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
             )),
+    ),
     );
   }
 }

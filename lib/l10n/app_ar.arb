@@ -421,5 +421,60 @@
         "type": "String"
       }
     }
+  },
+  "tgOpen": "فتح تيليجرام",
+  "tgCodeLabel": "الرمز",
+  "tgVerify": "تسجيل الدخول",
+  "tgEnterSixDigits": "أدخل الرمز المكوّن من 6 أرقام من تيليجرام.",
+  "tgErrTooManyRequests": "محاولات كثيرة. يرجى الانتظار بضع دقائق.",
+  "tgErrUnavailable": "تعذر الوصول إلى تيليجرام الآن. حاول مرة أخرى أو استخدم اسم المستخدم وكلمة المرور.",
+  "tgErrNotSent": "لم يصل الرمز بعد. في تيليجرام اضغط «ابدأ» وشارك رقم هاتفك.",
+  "tgErrWrong": "الرمز غير صحيح.",
+  "tgErrTooManyAttempts": "رموز خاطئة كثيرة. ابدأ من جديد.",
+  "tgErrExpired": "انتهت صلاحية هذه المحاولة. ابدأ من جديد.",
+  "tgErrStaff": "هذا الرقم لحساب موظف. سجّل الدخول باسم المستخدم وكلمة المرور.",
+  "tgErrGeneric": "لم ينجح الدخول عبر تيليجرام. حاول مرة أخرى.",
+  "telegramAccount": "حساب تيليجرام",
+  "tgAttemptsLeft": "{count, plural, =1{بقيت محاولة واحدة.} =2{بقيت محاولتان.} few{بقيت {count} محاولات.} other{بقيت {count} محاولة.}}",
+  "@tgAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shipLocationNotCovered": "التوصيل المجاني لا يشمل هذا العنوان",
+  "shipDisabled": "لا يقدمها هذا الفرع",
+  "shipNoneAvailable": "هذا الفرع لا يستقبل طلبات الاستلام أو التوصيل حاليًا.",
+  "addressFieldCountry": "الدولة",
+  "shipBelowMinimum": "يبدأ التوصيل المجاني من {amount}",
+  "@shipBelowMinimum": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "authPhone": "رقم الهاتف",
+  "tgSendCode": "إرسال الرمز",
+  "tgChangeNumber": "تغيير الرقم",
+  "tgCodeSentTo": "أرسلنا رمزًا من 6 أرقام إلى {number} على {channel}.",
+  "@tgCodeSentTo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "tgFirstTime": "أول مرة للرقم {number}: افتح تيليجرام واضغط «ابدأ» ثم «مشاركة رقم هاتفي». سنرسل لك الرمز هناك.",
+  "@tgFirstTime": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -6,11 +6,12 @@ import '../models/address.dart';
 import '../services/api_client.dart';
 import '../services/api_exceptions.dart';
 import '../state/auth_service.dart';
+import '../state/store_config_service.dart';
+import '../utils/countries.dart';
 import '../widgets/page_column.dart';
 
 /// Add or edit a saved address. Pops with the saved [Address] on success.
-/// Only city, street and phone are required; the rest follow the Saudi
-/// national-address fields and stay optional.
+/// Only city, street and phone are required; the rest stay optional.
 class AddressFormScreen extends StatefulWidget {
   final Address? address;
   const AddressFormScreen({super.key, this.address});
@@ -32,12 +33,20 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   late final TextEditingController _postal;
   late final TextEditingController _notes;
   bool _isDefault = false;
+
+  /// Two-letter country code; empty when not said.
+  String _country = '';
   bool _saving = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    // A saved address keeps what it has; a new one starts on the country that
+    // uses the branch's currency. The customer can change it.
+    _country = widget.address != null
+        ? widget.address!.countryCode.toUpperCase()
+        : countryOfCurrency(storeConfigService.storeCurrency);
     final a = widget.address;
     _label = TextEditingController(text: a?.label);
     _recipient = TextEditingController(text: a?.recipientName);
@@ -88,7 +97,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
           district: _district.text,
           city: _city.text,
           postalCode: _postal.text,
-          countryCode: widget.address?.countryCode ?? '',
+          countryCode: _country,
           additionalInfo: _notes.text,
           isDefault: _isDefault,
         ),
@@ -162,6 +171,28 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                 final ok = RegExp(r'^[0-9+\s()\-]{6,30}$').hasMatch(t ?? '');
                 return ok ? null : l10n.addressInvalidPhone;
               }),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _country,
+                  decoration: InputDecoration(
+                      labelText: l10n.addressFieldCountry,
+                      border: const OutlineInputBorder()),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('—')),
+                    for (final code in {
+                      ...countryNames.keys,
+                      if (_country.isNotEmpty) _country,
+                    })
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(countryName(code,
+                            Localizations.localeOf(context).languageCode)),
+                      ),
+                  ],
+                  onChanged: (v) => _country = v ?? '',
+                ),
+              ),
               _field(_city, l10n.addressFieldCity, required: true),
               _field(_district, l10n.addressFieldDistrict),
               _field(_street, l10n.addressFieldStreet, required: true),

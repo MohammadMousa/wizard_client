@@ -7,6 +7,7 @@ import '../services/api_client.dart';
 import '../services/api_exceptions.dart';
 import '../state/auth_service.dart';
 import '../utils/after_sign_in.dart';
+import '../widgets/phone_sign_in.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,9 +19,40 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
+  /// How many taps on the icon show the username and password form.
+  static const _tapsForPassword = 5;
+
+  /// Whether the server offers a code by phone; null while unknown.
+  bool? _phoneOffered;
+  bool _asking = true;
+  bool _passwordShown = false;
+  int _iconTaps = 0;
   bool _obscure = true;
   bool _submitting = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _askServer();
+  }
+
+  Future<void> _askServer() async {
+    setState(() => _asking = true);
+    final offered = await context.read<ApiClient>().telegramSignInOffered();
+    if (mounted) {
+      setState(() {
+        _phoneOffered = offered;
+        _asking = false;
+      });
+    }
+  }
+
+  void _onIconTap() {
+    if (++_iconTaps < _tapsForPassword) return;
+    _iconTaps = 0;
+    setState(() => _passwordShown = !_passwordShown);
+  }
 
   @override
   void dispose() {
@@ -65,6 +97,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// The form is the main way in only where the server offers no code at all.
+  bool get _showPassword =>
+      _passwordShown || (!_asking && _phoneOffered == false);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -81,11 +117,19 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: scheme.primaryContainer,
-                    child: Icon(Icons.person_outline,
-                        size: 40, color: scheme.onPrimaryContainer),
+                  GestureDetector(
+                    key: const ValueKey('signInIcon'),
+                    onTap: _onIconTap,
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: scheme.primaryContainer,
+                      child: Icon(
+                          _showPassword
+                              ? Icons.person_outline
+                              : Icons.phone_outlined,
+                          size: 40,
+                          color: scheme.onPrimaryContainer),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -96,6 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 32),
+                  if (_showPassword) ...[
                   Card(
                     elevation: 0,
                     color:
@@ -184,6 +229,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 .arguments),
                     child: Text(l10n.authSwitchToRegister),
                   ),
+                  ] else if (_asking)
+                    const CircularProgressIndicator()
+                  else if (_phoneOffered == true)
+                    const PhoneSignIn(channels: [SignInChannel.telegram])
+                  else ...[
+                    Text(l10n.browseLoadError, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                        onPressed: _askServer, child: Text(l10n.browseRetry)),
+                  ],
                 ],
               ),
             ),

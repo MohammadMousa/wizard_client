@@ -59,6 +59,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(onPressed: () {
+          final nav = Navigator.of(context);
+          if (nav.canPop()) {
+            nav.pop();
+          } else {
+            nav.pushNamedAndRemoveUntil(Routes.landing, (r) => false);
+          }
+        }),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
