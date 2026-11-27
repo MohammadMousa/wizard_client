@@ -88,7 +88,12 @@ class AuthService extends ChangeNotifier {
   // by hand, never a silent replay of a cached password.
   Future<void> register(ApiClient api, String username, String password) async {
     final browsingStoreId = storeConfigService.storeId;
-    final session = await api.register(username, password);
+    // The server offers pickup and delivery only to a session that says its
+    // mode, and registering starts a session just as signing in does.
+    final currentMode = browsingModeService.mode.name.toUpperCase();
+    final device = await DeviceInfoService.load();
+    final session = await api.register(username, password,
+        sessionProperties: {'mode': currentMode, ...device});
     _applySession(session, tokenOverride: session.token);
     await LocalPrefs.setAuthToken(session.token!);
     await _keepBrowsingStore(api, browsingStoreId);

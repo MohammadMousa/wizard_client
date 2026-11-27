@@ -38,9 +38,13 @@ Widget app(ApiClient api) => Provider.value(
       ),
     );
 
+final sent = <String, Map>{};
+
 ApiClient server() => ApiClient(
     baseUrl: 'http://x',
-    httpClient: MockClient((_) async => http.Response(
+    httpClient: MockClient((req) async {
+      sent[req.url.path] = jsonDecode(req.body) as Map;
+      return http.Response(
         jsonEncode({
           'token': 't',
           'userId': 1,
@@ -48,7 +52,8 @@ ApiClient server() => ApiClient(
           'storeId': 1,
           'permissions': []
         }),
-        200)));
+        200);
+    }));
 
 Future<void> goBack(WidgetTester tester) async {
   tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -86,5 +91,8 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(find.text('page ${Routes.checkout}'), findsOneWidget);
-  });
+    // Without a mode the server would offer no pickup or delivery.
+    expect((sent['/api/auth/register']!['sessionProperties'] as Map)['mode'],
+        'NORMAL');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
 }
