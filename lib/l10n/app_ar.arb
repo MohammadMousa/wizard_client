@@ -1,0 +1,425 @@
+{
+  "@@locale": "ar",
+  "appTitle": "ويزارد",
+  "navHome": "الرئيسية",
+  "navScan": "مسح",
+  "navCart": "السلة",
+  "navProfile": "الملف الشخصي",
+  "navSettings": "الإعدادات",
+  "navStores": "المتاجر",
+  "landingHeadline": "امسح منتجاتك للبدء",
+  "landingSubtitle": "بدون حساب، بدون انتظار — التقط المنتجات من الرف وامسحها.",
+  "ctaStartScanning": "ابدأ المسح",
+  "ctaContinueShopping": "متابعة التسوق",
+  "cartTitle": "السلة",
+  "cartEmptyTitle": "السلة فارغة",
+  "cartEmptySubtitle": "ابحث عمّا يعجبك في التصفّح.",
+  "cartSubtotal": "المجموع الفرعي",
+  "cartTax": "الضريبة",
+  "cartDiscount": "الخصم",
+  "cartBeforeDiscount": "قبل الخصم",
+  "cartZeroDueHint": "أضف المزيد من المنتجات للاستفادة من العرض",
+  "cartTotal": "الإجمالي",
+  "checkoutButton": "الشراء والدفع",
+  "devicePinDialogTitle": "إعدادات الجهاز",
+  "devicePinSignedInAs": "تم الدخول باسم",
+  "devicePinLabel": "أدخل رمز PIN الخاص بالجهاز",
+  "devicePinIncorrect": "رمز PIN غير صحيح",
+  "devicePinUnlock": "فتح",
+  "commonOk": "حسنًا",
+  "scanFailedTitle": "فشل المسح",
+  "scanNotFoundMessage": "لم يتم العثور على منتج بهذا الباركود: {barcode}",
+  "@scanNotFoundMessage": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNotSellableMessage": "هذا المنتج غير متاح للبيع حاليًا.",
+  "scanFailedMessage": "فشل المسح: {error}",
+  "@scanFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBlockedUnpaidTitle": "لم يتم الدفع بعد",
+  "scanBlockedUnpaidMessage": "لم تدفع قيمة هذا الطلب بعد. يرجى إتمام الدفع أولاً.",
+  "settingsShowCartMenuKiosk": "إظهار قائمة السلة في وضع الكشك",
+  "payButton": "ادفع",
+  "payRetry": "إعادة محاولة الدفع",
+  "paymentDeclined": "تم رفض الدفع",
+  "payNoMethods": "لا توجد وسائل دفع متاحة",
+  "payNoMethodsSubtitle": "يرجى التواصل مع الدعم أو المحاولة لاحقًا.",
+  "payAlreadyPaid": "تم الدفع مسبقًا",
+  "successPaid": "تم الدفع",
+  "successNewOrder": "طلب جديد",
+  "successInvoiceQrLabel": "امسح لعرض فاتورتك الإلكترونية",
+  "receiptTitle": "الإيصال",
+  "settingsAppMode": "وضع التطبيق",
+  "modeNormal": "عادي",
+  "modeKiosk": "كشك",
+  "modeShopping": "تسوق",
+  "settingsKioskTimers": "مؤقتات استرداد الكشك عند الخمول",
+  "settingsSaveTimers": "حفظ المؤقتات",
+  "settingsLanguage": "اللغة",
+  "profileTitle": "الملف الشخصي",
+  "navBrowse": "تصفح",
+  "browseTitle": "المنتجات",
+  "browseEmpty": "لا توجد منتجات لهذا المتجر.",
+  "browseLoadError": "تعذر تحميل المنتجات.",
+  "browseRetry": "إعادة المحاولة",
+  "browseLoadMore": "تحميل المزيد",
+  "productDetailAddToCart": "أضف إلى السلة",
+  "productDetailUnavailable": "غير متاح حاليًا",
+  "authUsername": "اسم المستخدم",
+  "authPassword": "كلمة المرور",
+  "authRegisterTitle": "إنشاء حساب",
+  "authLoginTitle": "تسجيل الدخول",
+  "authRegisterCta": "إنشاء حساب",
+  "authLoginCta": "تسجيل الدخول",
+  "authSwitchToLogin": "لديك حساب بالفعل؟ سجّل الدخول",
+  "authSwitchToRegister": "جديد هنا؟ أنشئ حسابًا",
+  "authRequiredError": "اسم المستخدم وكلمة المرور مطلوبان",
+  "authDeviceLogin": "دخول الجهاز",
+  "authPinCode": "الرمز السري",
+  "authDeviceLoginSubtitle": "سجّل الدخول بحساب الكشك الخاص بهذا الجهاز",
+  "stores": "المتاجر",
+  "storePickerTitle": "اختر متجرًا",
+  "storePickerEmpty": "لا توجد متاجر متاحة",
+  "storePickerSetDefault": "تعيين كمتجر افتراضي",
+  "storePickerDefaultSetSuffix": "تم تعيينه كمتجر افتراضي",
+  "storePickerGoToStore": "الذهاب للمتجر",
+  "storePickerMakeDefault": "تعيين افتراضي",
+  "storePickerIsDefault": "افتراضي",
+  "storePickerCurrentStore": "الحالي",
+  "storePickerRefreshStore": "تحديث المتجر",
+  "storePickerRefreshed": "تم تحديث المتجر",
+  "profileLoggedInPrefix": "مسجّل الدخول باسم",
+  "profileGuestMessage": "غير مسجّل الدخول — الشراء كضيف لا يزال يعمل.",
+  "sessionsTitle": "الجلسات النشطة",
+  "sessionsThisDevice": "هذا الجهاز",
+  "sessionsSignOutOthers": "تسجيل الخروج من الأجهزة الأخرى",
+  "sessionsSignOut": "تسجيل الخروج",
+  "sessionsEmpty": "لا توجد جلسات",
+  "sessionsUnavailable": "غير متاح على هذا الخادم بعد",
+  "sessionsLastSeen": "آخر نشاط {when}",
+  "sessionsOthersDone": "تم تسجيل الخروج من الأجهزة الأخرى",
+  "profileLogout": "تسجيل الخروج",
+  "profileLogin": "تسجيل الدخول",
+  "profileRegister": "إنشاء حساب",
+  "profileChangeStore": "تغيير المتجر",
+  "profileNoStoreSelected": "لم يتم اختيار متجر",
+  "navOrders": "طلباتي",
+  "navSearch": "بحث",
+  "navCategories": "التصنيفات",
+  "ordersTitle": "طلباتي",
+  "ordersEmpty": "لا طلبات بعد.",
+  "ordersLoginPrompt": "سجّل الدخول لعرض سجل طلباتك.",
+  "searchTitle": "البحث",
+  "searchHint": "ابحث عن منتجات...",
+  "searchComingSoon": "البحث قادم قريبًا.",
+  "categoriesTitle": "التصنيفات",
+  "categoriesComingSoon": "التصنيفات قادمة قريبًا.",
+  "viewCart": "عرض السلة",
+  "homeSearchHint": "ماذا تبحث عن؟",
+  "homeProducts": "المنتجات",
+  "checkoutCreating": "جاري إنشاء طلبك...",
+  "checkoutSelectPayment": "اختر وسيلة الدفع",
+  "checkoutOrderSummary": "ملخص الطلب",
+  "seeAll": "عرض الكل",
+  "recentlyAdded": "أحدث المنتجات",
+  "invoiceTitle": "الفاتورة",
+  "invoicePaid": "مدفوع",
+  "invoiceUnpaid": "غير مدفوع",
+  "invoicePending": "قيد الانتظار",
+  "invoiceCancelled": "ملغى",
+  "invoicePaidVia": "تم الدفع عبر {method}",
+  "@invoicePaidVia": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceSelectPayment": "اختر وسيلة الدفع",
+  "invoiceDownloadPdf": "تحميل الفاتورة",
+  "invoiceDetails": "تفاصيل الفاتورة",
+  "invoiceItems": "المنتجات",
+  "invoiceRef": "المرجع",
+  "invoiceDate": "التاريخ",
+  "invoiceStatusLabel": "الحالة",
+  "invoiceOrderNum": "الطلب",
+  "invoiceNewOrder": "طلب جديد",
+  "invoiceQrHint": "امسح للفتح في هاتفك",
+  "invoiceClosingSoon": "الشاشة تغلق خلال",
+  "payConfirm": "تأكيد الدفع",
+  "payProcessing": "جاري معالجة الدفع...",
+  "payWaiting": "في انتظار تأكيد الدفع...",
+  "payCheckNow": "دفعت — تحقق الآن",
+  "payOpenedBrowser": "أكمل الدفع في التبويب الذي فُتح.",
+  "language": "اللغة",
+  "shareInvoice": "مشاركة الفاتورة",
+  "shareCopyLink": "نسخ الرابط",
+  "shareLinkCopied": "تم نسخ الرابط",
+  "commonCancel": "إلغاء",
+  "perUnit": "للوحدة",
+  "kioskIdleTitle": "هل لا تزال هنا؟",
+  "kioskIdleBeforeBody": "ستُعاد تهيئة الجلسة خلال {seconds} ثوانٍ.",
+  "@kioskIdleBeforeBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskIdleAfterBody": "ستُغلق هذه الشاشة خلال {seconds} ثوانٍ.",
+  "@kioskIdleAfterBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskIdleContinue": "متابعة",
+  "kioskIdleNewOrder": "بدء طلب جديد",
+  "kioskPaidTitle": "تم استلام الدفع",
+  "kioskPaidScanHint": "امسح لفتح الفاتورة الإلكترونية",
+  "kioskPaidClosingIn": "تغلق الشاشة خلال {seconds} ث",
+  "@kioskPaidClosingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskPaidResetTimer": "أعطني مزيداً من الوقت",
+  "kioskPaidNewOrder": "طلب جديد",
+  "terminalTitle": "جهاز الدفع",
+  "terminalConnecting": "جارٍ الاتصال بجهاز الدفع…",
+  "terminalNotConnected": "جهاز الدفع غير متصل — تحقق من كابل USB.",
+  "terminalSwipeCard": "مرر أو قرّب البطاقة على جهاز الدفع",
+  "terminalPreviousPaymentPending": "جارٍ تجهيز جهاز الدفع. يرجى الانتظار {seconds} ثانية…",
+  "@terminalPreviousPaymentPending": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalNotReady": "جهاز الدفع غير جاهز. يرجى المحاولة بعد قليل أو طلب المساعدة من الموظف.",
+  "autoRestartMessage": "إعادة التشغيل خلال {seconds} ثانية",
+  "@autoRestartMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "autoRestartNotNow": "ليس الآن",
+  "autoRestartNow": "أعد التشغيل الآن",
+  "terminalBusyTryLater": "جهاز الدفع غير جاهز. يرجى المحاولة مرة أخرى بعد {seconds} ثوانٍ.",
+  "@terminalBusyTryLater": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalSessionStartFailed": "فشل بدء الجلسة: {error}",
+  "@terminalSessionStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalApprovedNotRecorded": "تمت الموافقة على الجهاز لكن تعذّر تسجيلها ({error}) — لا تُعد المحاولة، تواصل مع الدعم.",
+  "@terminalApprovedNotRecorded": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalPaymentFailedTitle": "فشلت عملية الدفع",
+  "terminalClose": "إغلاق",
+  "invoiceDueLabel": "المستحق",
+  "adminPaymentMethods": "وسائل الدفع",
+  "adminPaymentMethodsHint": "تفعيل أو تعطيل وسائل الدفع لهذا المتجر.",
+  "adminPaymentMethodsSaving": "جارٍ الحفظ…",
+  "mobilePaymentScanHint": "امسح للدفع عبر هاتفك",
+  "mobilePaymentPolling": "في انتظار الدفع…",
+  "qrPayTitle": "امسح للدفع",
+  "qrPayInstruction": "امسح رمز الاستجابة السريعة بهاتفك لإتمام الدفع.",
+  "qrPayWaiting": "في انتظار الدفع…",
+  "qrPayExpired": "انتهت صلاحية رابط الدفع",
+  "qrPayExpiredBody": "انتهت صلاحية رمز الاستجابة السريعة. يرجى العودة والمحاولة مرة أخرى.",
+  "qrPayConfirmed": "تم تأكيد الدفع",
+  "qrPayCancel": "إلغاء",
+  "qrPayGoBack": "العودة",
+  "qrPayCancelConfirm": "إلغاء هذه العملية والعودة؟",
+  "qrPayCancelContinue": "الاستمرار في الانتظار",
+  "qrPayExpiresIn": "تنتهي خلال {minutes}:{seconds}",
+  "@qrPayExpiresIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "couponButtonTooltip": "كوبون",
+  "couponSheetTitle": "هل لديك كوبون؟",
+  "couponCodeHint": "رمز الكوبون",
+  "couponApply": "تطبيق",
+  "couponRemove": "إزالة الكوبون",
+  "couponRowLabel": "الكوبون",
+  "couponAppliedMessage": "تم تطبيق الكوبون",
+  "clearCartTooltip": "تفريغ السلة",
+  "couponErrNotFound": "رمز الكوبون غير صحيح.",
+  "couponErrDisabled": "هذا الكوبون غير مفعّل.",
+  "couponErrNotYetValid": "هذا الكوبون لم يبدأ سريانه بعد.",
+  "couponErrExpired": "انتهت صلاحية هذا الكوبون.",
+  "couponErrWrongStore": "هذا الكوبون غير صالح في هذا الفرع.",
+  "couponErrUsageLimit": "وصل هذا الكوبون إلى الحد الأقصى للاستخدام.",
+  "couponErrUserLimit": "لقد استخدمت هذا الكوبون الحد الأقصى المسموح به.",
+  "couponErrAmountExhausted": "لم يعد هناك خصم متبقٍ لهذا الكوبون.",
+  "couponErrMinimumOrder": "قيمة سلتك أقل من الحد الأدنى لهذا الكوبون.",
+  "couponErrNotCombinable": "لا يمكن دمج هذا الكوبون مع العروض المطبّقة.",
+  "couponErrNotApplicable": "لا يوجد في سلتك منتج يشمله هذا الكوبون.",
+  "couponErrTotalNotPositive": "يجب أن يكون الإجمالي بعد الكوبون أكبر من صفر.",
+  "couponErrGeneric": "تعذّر تطبيق الكوبون.",
+  "priceIncVat": "شامل الضريبة",
+  "priceExcVat": "غير شامل الضريبة",
+  "couponScanTitle": "مسح رمز الكوبون",
+  "couponScanTooltip": "المسح بالكاميرا",
+  "cartCheckoutButton": "إتمام الطلب",
+  "checkoutTitle": "إتمام الطلب",
+  "checkoutDeliveryTitle": "طريقة الاستلام",
+  "shipPickup": "الاستلام من الفرع",
+  "shipPickupHint": "استلم طلبك من الفرع",
+  "shipFree": "توصيل مجاني",
+  "shipFreeHint": "يصلك الطلب إلى عنوانك",
+  "shipAddressRequired": "اختر عنواناً أولاً",
+  "shipNotAvailable": "غير متاح لهذا الطلب",
+  "shipUnavailableNotice": "خيارات التوصيل غير متاحة. يرجى تسجيل الدخول مرة أخرى.",
+  "shipLabel": "الشحن",
+  "shipFreeAmount": "مجاني",
+  "checkoutAddressTitle": "عنوان التوصيل",
+  "checkoutNoAddress": "لم يتم اختيار عنوان",
+  "checkoutChangeAddress": "تغيير",
+  "checkoutAddAddress": "إضافة عنوان",
+  "checkoutPlaceOrder": "تأكيد الطلب",
+  "shipErrNotAvailable": "التوصيل غير متاح لهذا العنوان أو هذا الطلب.",
+  "addressesTitle": "عناويني",
+  "addressesEmpty": "لا توجد عناوين محفوظة بعد.",
+  "addressDefaultChip": "الافتراضي",
+  "addressMakeDefault": "تعيين كافتراضي",
+  "addressEdit": "تعديل",
+  "addressDelete": "حذف",
+  "addressDeleteConfirm": "هل تريد حذف هذا العنوان؟",
+  "addressNew": "عنوان جديد",
+  "addressEditTitle": "تعديل العنوان",
+  "addressSave": "حفظ",
+  "addressFieldLabel": "الاسم (المنزل، العمل…)",
+  "addressFieldRecipient": "اسم المستلم",
+  "addressFieldPhone": "رقم الجوال",
+  "addressFieldBuilding": "رقم المبنى",
+  "addressFieldStreet": "الشارع",
+  "addressFieldSecondary": "الرقم الإضافي",
+  "addressFieldDistrict": "الحي",
+  "addressFieldCity": "المدينة",
+  "addressFieldPostal": "الرمز البريدي",
+  "addressFieldNotes": "معلومات إضافية",
+  "addressFieldDefault": "اجعله عنواني الافتراضي",
+  "addressRequiredField": "مطلوب",
+  "addressInvalidPhone": "أدخل رقم جوال صحيح",
+  "addressLimitReached": "وصلت إلى الحد الأقصى من العناوين.",
+  "invoiceDeliveryTitle": "التوصيل",
+  "invoiceDeliveryAddress": "عنوان التوصيل",
+  "commonDelete": "حذف",
+  "sessionStartingTitle": "جارٍ بدء جلستك…",
+  "sessionStartingHint": "تعذّر إنشاء جلستك حتى الآن. نحاول مرة أخرى.",
+  "sessionRetry": "حاول الآن",
+  "storeNotTakingOrders": "هذا المتجر لا يستقبل الطلبات حاليًا.",
+  "soldByWeightNotOnline": "يُباع بالوزن، غير متاح للطلب عبر الإنترنت",
+  "couponErrSignIn": "سجّل الدخول لاستخدام الكوبون",
+  "navShop": "التسوّق",
+  "catalogAll": "الكل",
+  "tileAdd": "أضف",
+  "soldByWeightShort": "يُباع بالوزن",
+  "cartRemove": "إزالة",
+  "orderCancelFailed": "تعذر إلغاء الطلب.",
+  "homeHero": "عن ماذا تبحث اليوم؟",
+  "searchProducts": "ابحث عن منتج",
+  "orderAgain": "اطلب مرة أخرى",
+  "addAll": "أضف الكل",
+  "browseProducts": "تصفّح المنتجات",
+  "browseNoMatch": "لا توجد منتجات مطابقة. جرّب اسمًا أو تصنيفًا آخر.",
+  "yourCart": "سلتك",
+  "vatIncluded": "شامل الضريبة",
+  "yourOrders": "طلباتك",
+  "cartFromBranch": "من {branch}",
+  "@cartFromBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersFromBranch": "طلبات من {branch}",
+  "@ordersFromBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "cartItems": "{count, plural, =1{منتج واحد} =2{منتجان} few{{count} منتجات} other{{count} منتجًا}}",
+  "@cartItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchClear": "مسح",
+  "themeButton": "المظهر",
+  "pricesIncludeVat": "الأسعار شاملة الضريبة.",
+  "keepShopping": "متابعة التسوّق",
+  "webCartEmptySubtitle": "أضف منتجًا من الكتالوج وسيظهر هنا.",
+  "orderCol": "الطلب",
+  "dateCol": "التاريخ",
+  "itemsCol": "المنتجات",
+  "totalCol": "الإجمالي",
+  "statusCol": "الحالة",
+  "resultsFor": "نتائج «{query}»",
+  "@resultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "productCount": "{count, plural, =1{منتج واحد} =2{منتجان} few{{count} منتجات} other{{count} منتجًا}}",
+  "@productCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heroSubtitle": "اطلب من {branch} للاستلام أو التوصيل.",
+  "@heroSubtitle": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  }
+}

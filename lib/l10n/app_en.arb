@@ -1,0 +1,432 @@
+{
+  "@@locale": "en",
+  "appTitle": "Wizard",
+  "navHome": "Home",
+  "navScan": "Scan",
+  "navCart": "Cart",
+  "navProfile": "Profile",
+  "navSettings": "Settings",
+  "navStores": "Stores",
+  "landingHeadline": "Scan your products to begin",
+  "landingSubtitle": "No account, no waiting — pick items off the shelf and scan.",
+  "ctaStartScanning": "Start Scanning",
+  "ctaContinueShopping": "Continue Shopping",
+  "cartTitle": "Cart",
+  "cartEmptyTitle": "Cart is empty",
+  "cartEmptySubtitle": "Find something you like in Browse.",
+  "cartSubtotal": "Subtotal",
+  "cartTax": "Tax",
+  "cartDiscount": "Discount",
+  "cartBeforeDiscount": "Before Discount",
+  "cartZeroDueHint": "Add more items to benefit from the offer",
+  "cartTotal": "Total",
+  "checkoutButton": "Buy & Pay",
+  "devicePinDialogTitle": "Device Settings",
+  "devicePinSignedInAs": "Signed in as",
+  "devicePinLabel": "Enter device PIN",
+  "devicePinIncorrect": "Incorrect PIN",
+  "devicePinUnlock": "Unlock",
+  "commonOk": "OK",
+  "scanFailedTitle": "Scan failed",
+  "scanNotFoundMessage": "No product found for barcode {barcode}",
+  "@scanNotFoundMessage": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNotSellableMessage": "This product is not available for sale right now.",
+  "scanFailedMessage": "Scan failed: {error}",
+  "@scanFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBlockedUnpaidTitle": "Order not paid yet",
+  "scanBlockedUnpaidMessage": "You haven't paid for this order yet. Please complete payment first.",
+  "settingsShowCartMenuKiosk": "Show cart menu in Kiosk mode",
+  "payButton": "Pay",
+  "payRetry": "Retry Payment",
+  "paymentDeclined": "Payment declined",
+  "payNoMethods": "No payment methods available",
+  "payNoMethodsSubtitle": "Please contact support or try again later.",
+  "payAlreadyPaid": "Order Already Paid",
+  "successPaid": "Paid",
+  "successNewOrder": "New Order",
+  "successInvoiceQrLabel": "Scan to view your e-invoice",
+  "receiptTitle": "Receipt",
+  "settingsAppMode": "App mode",
+  "modeNormal": "Normal",
+  "modeKiosk": "Kiosk",
+  "modeShopping": "Shopping",
+  "settingsKioskTimers": "Kiosk idle-recovery timers",
+  "settingsSaveTimers": "Save Timers",
+  "settingsLanguage": "Language",
+  "profileTitle": "Profile",
+  "navBrowse": "Browse",
+  "browseTitle": "Products",
+  "browseEmpty": "No products found for this store.",
+  "browseLoadError": "Couldn't load products.",
+  "browseRetry": "Retry",
+  "browseLoadMore": "Load More",
+  "productDetailAddToCart": "Add to Cart",
+  "productDetailUnavailable": "Not currently available",
+  "authUsername": "Username",
+  "authPassword": "Password",
+  "authRegisterTitle": "Register",
+  "authLoginTitle": "Log In",
+  "authRegisterCta": "Create Account",
+  "authLoginCta": "Log In",
+  "authSwitchToLogin": "Already have an account? Log in",
+  "authSwitchToRegister": "New here? Create an account",
+  "authRequiredError": "Username and password are required",
+  "authDeviceLogin": "Device Login",
+  "authPinCode": "PIN",
+  "authDeviceLoginSubtitle": "Sign in with this device's kiosk account",
+  "stores": "Stores",
+  "storePickerTitle": "Choose a Store",
+  "storePickerEmpty": "No stores available",
+  "storePickerSetDefault": "Set as Default Store",
+  "storePickerDefaultSetSuffix": "set as default store",
+  "storePickerGoToStore": "Go to Store",
+  "storePickerMakeDefault": "Make Default",
+  "storePickerIsDefault": "Default",
+  "storePickerCurrentStore": "Current",
+  "storePickerRefreshStore": "Refresh Store",
+  "storePickerRefreshed": "Store refreshed",
+  "profileLoggedInPrefix": "Logged in as",
+  "profileGuestMessage": "Not logged in — guest checkout still works.",
+  "sessionsTitle": "Active sessions",
+  "sessionsThisDevice": "This device",
+  "sessionsSignOutOthers": "Sign out other devices",
+  "sessionsSignOut": "Sign out",
+  "sessionsEmpty": "No sessions found",
+  "sessionsUnavailable": "Not available on this server yet",
+  "sessionsLastSeen": "Last active {when}",
+  "@sessionsLastSeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsOthersDone": "Other devices signed out",
+  "profileLogout": "Log Out",
+  "profileLogin": "Log In",
+  "profileRegister": "Register",
+  "profileChangeStore": "Change Store",
+  "profileNoStoreSelected": "No store selected",
+  "navOrders": "Orders",
+  "navSearch": "Search",
+  "navCategories": "Categories",
+  "ordersTitle": "My Orders",
+  "ordersEmpty": "No orders yet.",
+  "ordersLoginPrompt": "Log in to view your order history.",
+  "searchTitle": "Search",
+  "searchHint": "Search products…",
+  "searchComingSoon": "Search is coming soon.",
+  "categoriesTitle": "Categories",
+  "categoriesComingSoon": "Categories are coming soon.",
+  "viewCart": "View Cart",
+  "homeSearchHint": "What are you looking for?",
+  "homeProducts": "Products",
+  "checkoutCreating": "Creating your order…",
+  "checkoutSelectPayment": "Select Payment Method",
+  "checkoutOrderSummary": "Order Summary",
+  "seeAll": "See all",
+  "recentlyAdded": "Recently Added",
+  "invoiceTitle": "Invoice",
+  "invoicePaid": "PAID",
+  "invoiceUnpaid": "Unpaid",
+  "invoicePending": "Pending",
+  "invoiceCancelled": "Cancelled",
+  "invoicePaidVia": "Paid via {method}",
+  "@invoicePaidVia": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceSelectPayment": "Select Payment Method",
+  "invoiceDownloadPdf": "Download Invoice",
+  "invoiceDetails": "Invoice Details",
+  "invoiceItems": "Items",
+  "invoiceRef": "Reference",
+  "invoiceDate": "Date",
+  "invoiceStatusLabel": "Status",
+  "invoiceOrderNum": "Order",
+  "invoiceNewOrder": "New Order",
+  "invoiceQrHint": "Scan to open invoice on your phone",
+  "invoiceClosingSoon": "Screen closing in",
+  "payConfirm": "Confirm Payment",
+  "payProcessing": "Processing payment…",
+  "payWaiting": "Waiting for payment confirmation…",
+  "payCheckNow": "I've paid — Check Now",
+  "payOpenedBrowser": "Complete payment in the browser tab that just opened.",
+  "language": "Language",
+  "shareInvoice": "Share Invoice",
+  "shareCopyLink": "Copy Link",
+  "shareLinkCopied": "Link copied to clipboard",
+  "commonCancel": "Cancel",
+  "perUnit": "per unit",
+  "kioskIdleTitle": "Are you still there?",
+  "kioskIdleBeforeBody": "Your session will reset in {seconds} seconds.",
+  "@kioskIdleBeforeBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskIdleAfterBody": "This screen will close in {seconds} seconds.",
+  "@kioskIdleAfterBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskIdleContinue": "Continue",
+  "kioskIdleNewOrder": "Start New Order",
+  "kioskPaidTitle": "Payment Received",
+  "kioskPaidScanHint": "Scan to open your e-invoice",
+  "kioskPaidClosingIn": "Screen closes in {seconds} s",
+  "@kioskPaidClosingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "kioskPaidResetTimer": "Give me more time",
+  "kioskPaidNewOrder": "New Order",
+  "terminalTitle": "Card Terminal",
+  "terminalConnecting": "Connecting to terminal…",
+  "terminalNotConnected": "Terminal not connected — check the USB cable.",
+  "terminalSwipeCard": "Tap or swipe your card on the terminal",
+  "terminalPreviousPaymentPending": "Getting the terminal ready. Please wait {seconds} seconds…",
+  "@terminalPreviousPaymentPending": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalNotReady": "The card terminal is not ready. Please try again in a moment or ask staff for help.",
+  "autoRestartMessage": "Restarting in {seconds} s",
+  "@autoRestartMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "autoRestartNotNow": "Not now",
+  "autoRestartNow": "Restart now",
+  "terminalBusyTryLater": "The card terminal is not ready. Please try again in {seconds} seconds.",
+  "@terminalBusyTryLater": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalSessionStartFailed": "Failed to start session: {error}",
+  "@terminalSessionStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalApprovedNotRecorded": "Approved on the terminal but could not be recorded ({error}) — do not retry, contact support.",
+  "@terminalApprovedNotRecorded": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalPaymentFailedTitle": "Payment Failed",
+  "terminalClose": "Close",
+  "invoiceDueLabel": "Due",
+  "adminPaymentMethods": "Payment Methods",
+  "adminPaymentMethodsHint": "Enable or disable payment methods for this store.",
+  "adminPaymentMethodsSaving": "Saving…",
+  "mobilePaymentScanHint": "Scan to pay from your phone",
+  "mobilePaymentPolling": "Waiting for payment…",
+  "qrPayTitle": "Scan to Pay",
+  "qrPayInstruction": "Scan the QR code with your phone to complete payment.",
+  "qrPayWaiting": "Waiting for payment…",
+  "qrPayExpired": "Payment link expired",
+  "qrPayExpiredBody": "The QR code has expired. Please go back and try again.",
+  "qrPayConfirmed": "Payment confirmed",
+  "qrPayCancel": "Cancel",
+  "qrPayGoBack": "Go Back",
+  "qrPayCancelConfirm": "Cancel this payment and go back?",
+  "qrPayCancelContinue": "Keep Waiting",
+  "qrPayExpiresIn": "Expires in {minutes}:{seconds}",
+  "@qrPayExpiresIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "couponButtonTooltip": "Coupon",
+  "couponSheetTitle": "Have a coupon?",
+  "couponCodeHint": "Coupon code",
+  "couponApply": "Apply",
+  "couponRemove": "Remove coupon",
+  "couponRowLabel": "Coupon",
+  "couponAppliedMessage": "Coupon applied",
+  "clearCartTooltip": "Clear cart",
+  "couponErrNotFound": "This coupon code is not valid.",
+  "couponErrDisabled": "This coupon is not active.",
+  "couponErrNotYetValid": "This coupon is not valid yet.",
+  "couponErrExpired": "This coupon has expired.",
+  "couponErrWrongStore": "This coupon is not valid in this store.",
+  "couponErrUsageLimit": "This coupon has reached its usage limit.",
+  "couponErrUserLimit": "You have already used this coupon the maximum number of times.",
+  "couponErrAmountExhausted": "This coupon has no discount left.",
+  "couponErrMinimumOrder": "Your cart is below the minimum amount for this coupon.",
+  "couponErrNotCombinable": "This coupon cannot be combined with the offers already applied.",
+  "couponErrNotApplicable": "No item in your cart qualifies for this coupon.",
+  "couponErrTotalNotPositive": "The total after the coupon must be more than zero.",
+  "couponErrGeneric": "The coupon could not be applied.",
+  "priceIncVat": "inc VAT",
+  "priceExcVat": "exc VAT",
+  "couponScanTitle": "Scan coupon code",
+  "couponScanTooltip": "Scan with camera",
+  "cartCheckoutButton": "Checkout",
+  "checkoutTitle": "Checkout",
+  "checkoutDeliveryTitle": "Delivery method",
+  "shipPickup": "Pickup",
+  "shipPickupHint": "Collect your order at the branch",
+  "shipFree": "Free delivery",
+  "shipFreeHint": "Delivered to your address",
+  "shipAddressRequired": "Choose an address first",
+  "shipNotAvailable": "Not available for this order",
+  "shipUnavailableNotice": "Delivery options are not available. Please sign in again.",
+  "shipLabel": "Shipping",
+  "shipFreeAmount": "Free",
+  "checkoutAddressTitle": "Delivery address",
+  "checkoutNoAddress": "No address selected",
+  "checkoutChangeAddress": "Change",
+  "checkoutAddAddress": "Add address",
+  "checkoutPlaceOrder": "Place order",
+  "shipErrNotAvailable": "Delivery is not available for this address or order.",
+  "addressesTitle": "My addresses",
+  "addressesEmpty": "You have no saved addresses yet.",
+  "addressDefaultChip": "Default",
+  "addressMakeDefault": "Make default",
+  "addressEdit": "Edit",
+  "addressDelete": "Delete",
+  "addressDeleteConfirm": "Delete this address?",
+  "addressNew": "New address",
+  "addressEditTitle": "Edit address",
+  "addressSave": "Save",
+  "addressFieldLabel": "Label (Home, Work…)",
+  "addressFieldRecipient": "Recipient name",
+  "addressFieldPhone": "Phone",
+  "addressFieldBuilding": "Building number",
+  "addressFieldStreet": "Street",
+  "addressFieldSecondary": "Additional number",
+  "addressFieldDistrict": "District",
+  "addressFieldCity": "City",
+  "addressFieldPostal": "Postal code",
+  "addressFieldNotes": "Additional information",
+  "addressFieldDefault": "Make this my default address",
+  "addressRequiredField": "Required",
+  "addressInvalidPhone": "Enter a valid phone number",
+  "addressLimitReached": "You have reached the maximum number of addresses.",
+  "invoiceDeliveryTitle": "Delivery",
+  "invoiceDeliveryAddress": "Delivery address",
+  "commonDelete": "Delete",
+  "sessionStartingTitle": "Starting your session…",
+  "sessionStartingHint": "We could not create your session yet. Trying again.",
+  "sessionRetry": "Try now",
+  "storeNotTakingOrders": "This store is not taking orders right now.",
+  "soldByWeightNotOnline": "Sold by weight, not available online",
+  "couponErrSignIn": "Sign in to use a coupon",
+  "navShop": "Shop",
+  "catalogAll": "All",
+  "tileAdd": "Add",
+  "soldByWeightShort": "Sold by weight",
+  "cartRemove": "Remove",
+  "orderCancelFailed": "Could not cancel the order.",
+  "homeHero": "What are you after today?",
+  "searchProducts": "Search products",
+  "orderAgain": "Order again",
+  "addAll": "Add all",
+  "browseProducts": "Browse products",
+  "browseNoMatch": "No products match. Try another name or category.",
+  "yourCart": "Your cart",
+  "vatIncluded": "VAT included",
+  "yourOrders": "Your orders",
+  "cartFromBranch": "From {branch}",
+  "@cartFromBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersFromBranch": "Orders from {branch}",
+  "@ordersFromBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "cartItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cartItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchClear": "Clear",
+  "themeButton": "Theme",
+  "pricesIncludeVat": "Prices include VAT.",
+  "keepShopping": "Keep shopping",
+  "webCartEmptySubtitle": "Add something from the catalog and it will show up here.",
+  "orderCol": "Order",
+  "dateCol": "Date",
+  "itemsCol": "Items",
+  "totalCol": "Total",
+  "statusCol": "Status",
+  "resultsFor": "Results for “{query}”",
+  "@resultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "productCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@productCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heroSubtitle": "Order from {branch} for pickup or delivery.",
+  "@heroSubtitle": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  }
+}

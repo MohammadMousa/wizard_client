@@ -1,0 +1,6 @@
+# Copy to android/key.properties (git-ignored) and fill in. Never commit the real file or the keystore.
+# storeFile is relative to android/app/.
+storeFile=../keystore/wizard-production-release.jks
+keyAlias=wizard-production
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
