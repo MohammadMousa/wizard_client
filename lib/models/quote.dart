@@ -81,7 +81,14 @@ class Quote {
   final List<QuoteLine> items;
 
   /// Total discount from all offers, and the invoice-level offer if any.
+  /// On the same basis as the line prices (with VAT unless the company
+  /// shows prices without it), unlike [subtotal], which is net.
   final double discountAmount;
+
+  /// The lines before any discount, on the same basis as the shop's prices.
+  /// Shown as the subtotal so that subtotal, discount and total add up:
+  /// itemsTotal - discountAmount (+ tax when prices exclude VAT) = total.
+  double get itemsTotal => items.fold(0.0, (s, l) => s + l.lineTotal);
   final AppliedOffer? invoiceOffer;
   final AppliedCoupon? coupon;
 

@@ -6,8 +6,10 @@ import '../l10n/generated/app_localizations.dart';
 import '../router/app_router.dart';
 import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
+import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
+import '../utils/money.dart';
 
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key});
@@ -17,6 +19,7 @@ class SuccessScreen extends StatelessWidget {
     final flow = context.watch<OrderFlowController>();
     final order = flow.order;
     final l10n = AppLocalizations.of(context)!;
+    final excludeVat = context.watch<StoreConfigService>().pricesExcludeVat;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.receiptTitle), automaticallyImplyLeading: false),
@@ -38,8 +41,10 @@ class SuccessScreen extends StatelessWidget {
                             title: Text(localeName(
                                 line.name, localeService.locale.languageCode)),
                             subtitle: Text('x${line.quantity}'),
-                            trailing: Text((line.lineTotal - line.discountAmount)
-                                .toStringAsFixed(2)),
+                            // Before discount: the discount rows below take it
+                            // off, so the rows add up to the total.
+                            trailing: Text(
+                                formatMoney(line.lineTotal, order.currency)),
                           ),
                         ),
                         const Divider(),
@@ -48,15 +53,19 @@ class SuccessScreen extends StatelessWidget {
                             0)
                           ListTile(
                             title: Text(l10n.cartDiscount),
-                            trailing: Text(
-                                '-${(order.discountAmount - (order.coupon?.discountAmount ?? 0)).toStringAsFixed(2)}'),
+                            trailing: Text(formatMoney(
+                                order.discountAmount -
+                                    (order.coupon?.discountAmount ?? 0),
+                                order.currency,
+                                sign: '-')),
                           ),
                         if (order.coupon != null)
                           ListTile(
                             title: Text(
                                 '${l10n.couponRowLabel} (${order.coupon!.code})'),
-                            trailing: Text(
-                                '-${order.coupon!.discountAmount.toStringAsFixed(2)}'),
+                            trailing: Text(formatMoney(
+                                order.coupon!.discountAmount, order.currency,
+                                sign: '-')),
                           ),
                         if (order.shippingMethod != null)
                           ListTile(
@@ -67,25 +76,31 @@ class SuccessScreen extends StatelessWidget {
                                 ? null
                                 : Text(order.shippingAddress!.summary),
                             trailing: Text(order.shippingAmount > 0
-                                ? order.shippingAmount.toStringAsFixed(2)
+                                ? formatMoney(
+                                    order.shippingAmount, order.currency)
                                 : l10n.shipFreeAmount),
                           ),
-                        ListTile(
-                          title: Text(l10n.cartSubtotal),
-                          trailing: Text(order.subtotal.toStringAsFixed(2)),
-                        ),
-                        if (order.vatEnabled)
+                        if (order.vatEnabled && excludeVat)
                           ListTile(
-                          title: Text(l10n.cartTax),
-                          trailing: Text(order.tax.toStringAsFixed(2)),
-                        ),
+                            title: Text(l10n.cartTax),
+                            trailing:
+                                Text(formatMoney(order.tax, order.currency)),
+                          ),
                         ListTile(
                           title: Text(l10n.cartTotal),
                           trailing: Text(
-                            '${order.total.toStringAsFixed(2)} ${order.currency ?? ''}',
+                            formatMoney(order.total, order.currency),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
+                        // Prices include VAT: it is already inside the total.
+                        if (order.vatEnabled && !excludeVat)
+                          ListTile(
+                            dense: true,
+                            title: Text(l10n.vatIncluded),
+                            trailing:
+                                Text(formatMoney(order.tax, order.currency)),
+                          ),
                         // Real now — GET /api/invoices/{orderId} exists and
                         // every order response carries its own invoiceUrl
                         // pre-built. Encode that directly, per the backend

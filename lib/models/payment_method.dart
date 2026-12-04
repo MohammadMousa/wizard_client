@@ -19,9 +19,11 @@ class PaymentMethod {
     required this.sortOrder,
   });
 
-  /// A customer can complete only a browser payment. Cash and card terminals are
-  /// taken by staff, QR links belong to tills, and the demo method takes no money.
-  bool get isSupported => provider == 'REDIRECT';
+  /// A customer can complete a browser payment, or the demo card payment that
+  /// showcase and development servers offer (no money is taken; a production
+  /// server never lists it). Cash and card terminals are taken by staff, and
+  /// QR links belong to tills.
+  bool get isSupported => provider == 'REDIRECT' || provider == 'SIMULATED';
 
   factory PaymentMethod.fromJson(Map<String, dynamic> json) => PaymentMethod(
         id: json['id'] as int,

@@ -3,16 +3,22 @@ import 'package:provider/provider.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../models/address.dart';
+import '../models/cart_item.dart';
+import '../models/quote.dart';
 import '../router/app_router.dart';
 import '../services/api_client.dart';
 import '../services/api_exceptions.dart';
 import '../state/auth_service.dart';
 import '../state/order_flow_controller.dart';
+import '../state/locale_service.dart';
 import '../state/store_config_service.dart';
+import '../theme/brand.dart';
+import '../utils/locale_name.dart';
 import '../utils/money.dart';
 import '../utils/shipping.dart';
 import 'address_form_screen.dart';
 import 'addresses_screen.dart';
+import '../widgets/category_art.dart';
 import '../widgets/page_column.dart';
 
 /// Normal-mode (online ordering) checkout: choose pickup or delivery, pick
@@ -215,13 +221,157 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         quote.total > 0 &&
         (options == null || (current?.available ?? false));
 
+    // The customer's choices: delivery method and address.
+    final choices = <Widget>[
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(_error!,
+              style: TextStyle(color: scheme.error)),
+        ),
+      Text(l10n.checkoutDeliveryTitle,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      if (options == null)
+        Text(l10n.shipUnavailableNotice,
+            style: TextStyle(color: scheme.error))
+      else if (options.every((o) => o.switchedOff))
+        Text(l10n.shipNoneAvailable,
+            style: TextStyle(color: scheme.error))
+      else
+        for (final o in options.where((o) => !o.switchedOff))
+          _MethodCard(
+            title: _methodTitle(l10n, o.method),
+            hint: o.available ||
+                    o.reason == 'ADDRESS_REQUIRED'
+                ? _methodHint(l10n, o.method)
+                : _reasonText(l10n, o.reason,
+                    minimumAmount: o.minimumAmount),
+            note: !o.available &&
+                    o.reason == 'ADDRESS_REQUIRED' &&
+                    method == o.method
+                ? l10n.shipAddressRequired
+                : null,
+            amount: o.amount > 0
+                ? formatMoney(o.amount, currency)
+                : l10n.shipFreeAmount,
+            selected: method == o.method,
+            // ADDRESS_REQUIRED is solved by this very
+            // screen, so it stays tappable.
+            enabled: o.available ||
+                o.reason == 'ADDRESS_REQUIRED',
+            onTap: () => o.requiresAddress
+                ? _chooseDelivery(flow)
+                : flow.setShippingMethod(o.method),
+          ),
+      if (delivery) ...[
+        const SizedBox(height: 16),
+        Text(l10n.checkoutAddressTitle,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Card(
+          elevation: 0,
+          color: scheme.surface,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (selectedAddress != null) ...[
+                  Text(
+                    selectedAddress.label.isNotEmpty
+                        ? selectedAddress.label
+                        : selectedAddress.city,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(selectedAddress.summary),
+                  if (selectedAddress.phone.isNotEmpty)
+                    Text(selectedAddress.phone,
+                        style:
+                            TextStyle(color: scheme.outline)),
+                ] else
+                  Text(l10n.checkoutNoAddress,
+                      style: TextStyle(color: scheme.outline)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (_addresses.isNotEmpty)
+                      OutlinedButton(
+                          onPressed: _pickAddress,
+                          child: Text(
+                              l10n.checkoutChangeAddress)),
+                    OutlinedButton.icon(
+                        onPressed: _addAddress,
+                        icon: const Icon(
+                            Icons.add_location_alt_outlined,
+                            size: 18),
+                        label:
+                            Text(l10n.checkoutAddAddress)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ];
+    final Widget? totals = quote == null
+        ? null
+        : _Totals(
+          l10n: l10n,
+          currency: currency,
+          subtotal: quote.itemsTotal,
+          offersDiscount: quote.discountAmount -
+              (quote.coupon?.discountAmount ?? 0),
+          couponCode: quote.coupon?.code,
+          couponDiscount: quote.coupon?.discountAmount ?? 0,
+          shipping: options == null ? null : shippingAmount,
+          tax: quote.vatEnabled ? quote.tax : null,
+          taxIncluded: !context
+              .read<StoreConfigService>()
+              .pricesExcludeVat,
+          total: quote.total,
+        );
+    final Widget placeButton = SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10)),
+        ),
+        onPressed: canPlace ? _place : null,
+        child: _placing
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2.5, color: Colors.white))
+            : Text(l10n.checkoutPlaceOrder,
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700)),
+      ),
+    );
+
     // Leaving while the order is being created would leave the invoice that
     // follows with nothing behind it.
     return PopScope(
       canPop: !_placing,
       child: Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutTitle)),
-      body: PageColumn(child: _loading
+      body: _loading
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -234,159 +384,164 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             )
           : SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        if (_error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Text(_error!,
-                                style: TextStyle(color: scheme.error)),
-                          ),
-                        Text(l10n.checkoutDeliveryTitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 8),
-                        if (options == null)
-                          Text(l10n.shipUnavailableNotice,
-                              style: TextStyle(color: scheme.error))
-                        else if (options.every((o) => o.switchedOff))
-                          Text(l10n.shipNoneAvailable,
-                              style: TextStyle(color: scheme.error))
-                        else
-                          for (final o in options.where((o) => !o.switchedOff))
-                            _MethodCard(
-                              title: _methodTitle(l10n, o.method),
-                              hint: o.available ||
-                                      o.reason == 'ADDRESS_REQUIRED'
-                                  ? _methodHint(l10n, o.method)
-                                  : _reasonText(l10n, o.reason,
-                                      minimumAmount: o.minimumAmount),
-                              note: !o.available &&
-                                      o.reason == 'ADDRESS_REQUIRED' &&
-                                      method == o.method
-                                  ? l10n.shipAddressRequired
-                                  : null,
-                              amount: o.amount > 0
-                                  ? formatMoney(o.amount, currency)
-                                  : l10n.shipFreeAmount,
-                              selected: method == o.method,
-                              // ADDRESS_REQUIRED is solved by this very
-                              // screen, so it stays tappable.
-                              enabled: o.available ||
-                                  o.reason == 'ADDRESS_REQUIRED',
-                              onTap: () => o.requiresAddress
-                                  ? _chooseDelivery(flow)
-                                  : flow.setShippingMethod(o.method),
-                            ),
-                        if (delivery) ...[
-                          const SizedBox(height: 16),
-                          Text(l10n.checkoutAddressTitle,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          Card(
-                            elevation: 0,
-                            color: scheme.surface,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (selectedAddress != null) ...[
-                                    Text(
-                                      selectedAddress.label.isNotEmpty
-                                          ? selectedAddress.label
-                                          : selectedAddress.city,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(selectedAddress.summary),
-                                    if (selectedAddress.phone.isNotEmpty)
-                                      Text(selectedAddress.phone,
-                                          style:
-                                              TextStyle(color: scheme.outline)),
-                                  ] else
-                                    Text(l10n.checkoutNoAddress,
-                                        style: TextStyle(color: scheme.outline)),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 8,
-                                    children: [
-                                      if (_addresses.isNotEmpty)
-                                        OutlinedButton(
-                                            onPressed: _pickAddress,
-                                            child: Text(
-                                                l10n.checkoutChangeAddress)),
-                                      OutlinedButton.icon(
-                                          onPressed: _addAddress,
-                                          icon: const Icon(
-                                              Icons.add_location_alt_outlined,
-                                              size: 18),
-                                          label:
-                                              Text(l10n.checkoutAddAddress)),
-                                    ],
+              child: LayoutBuilder(
+                builder: (context, box) => box.maxWidth >= _wideCheckout
+                    // Wide screens: choices on the left; the order, its
+                    // totals and the button in a card that stays in view.
+                    ? Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1120),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: ListView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      24, 24, 12, 24),
+                                  children: choices,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 400,
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      12, 24, 24, 24),
+                                  child: _OrderCard(
+                                    items: flow.cart,
+                                    quote: quote,
+                                    currency: currency,
+                                    totals: totals,
+                                    button: placeButton,
                                   ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : PageColumn(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: ListView(
+                                padding: const EdgeInsets.all(16),
+                                children: [
+                                  ...choices,
+                                  const SizedBox(height: 20),
+                                  if (totals != null) totals,
                                 ],
                               ),
                             ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        if (quote != null)
-                          _Totals(
-                            l10n: l10n,
-                            currency: currency,
-                            subtotal: quote.subtotal,
-                            offersDiscount: quote.discountAmount -
-                                (quote.coupon?.discountAmount ?? 0),
-                            couponCode: quote.coupon?.code,
-                            couponDiscount: quote.coupon?.discountAmount ?? 0,
-                            shipping: options == null ? null : shippingAmount,
-                            tax: quote.vatEnabled ? quote.tax : null,
-                            total: quote.total,
-                          ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                              child: placeButton,
+                            ),
+                          ],
                         ),
-                        onPressed: canPlace ? _place : null,
-                        child: _placing
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2.5, color: Colors.white))
-                            : Text(l10n.checkoutPlaceOrder,
-                                style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700)),
                       ),
-                    ),
-                  ),
-                ],
               ),
-            )),
+            ),
     ),
+    );
+  }
+}
+
+/// From this width the checkout shows two columns.
+const _wideCheckout = 900.0;
+
+/// The wide checkout's right column: what is being ordered, the totals and
+/// the button, in one card that stays in view while the choices scroll.
+class _OrderCard extends StatelessWidget {
+  final List<CartItem> items;
+  final Quote? quote;
+  final String? currency;
+  final Widget? totals;
+  final Widget button;
+
+  const _OrderCard({
+    required this.items,
+    required this.quote,
+    required this.currency,
+    required this.totals,
+    required this.button,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = WizardColors.of(context);
+    final lang = localeService.locale.languageCode;
+    return Card(
+      elevation: 0,
+      color: c.sheet2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.cartItems(items.fold<int>(0, (s, x) => s + x.quantity)),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            for (final item in items)
+              _orderLine(context, item, l10n, c, lang),
+            if (totals != null) ...[const SizedBox(height: 8), totals!],
+            const SizedBox(height: 12),
+            button,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _orderLine(BuildContext context, CartItem item,
+      AppLocalizations l10n, WizardColors c, String lang) {
+    final line =
+        quote?.items.where((l) => l.productId == item.productId).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: ProductThumb(
+                  imageResourceId: item.imageResourceId,
+                  categoryId: item.categoryId,
+                  glyphScale: 0.48),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${item.quantity} × ${localeName(item.name, lang)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                if ((line?.discountAmount ?? 0) > 0)
+                  Text(offerLabel(line?.offer?.name, lang, l10n.cartOffer),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: c.good)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Before discount, as the subtotal adds them; the discount row
+          // takes it off.
+          Text(line == null ? '—' : formatMoney(line.lineTotal, currency),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }
@@ -475,6 +630,10 @@ class _Totals extends StatelessWidget {
   final double couponDiscount;
   final double? shipping;
   final double? tax;
+
+  /// Prices include VAT: the tax is already inside the total, so it is shown
+  /// under the total as information, not added above it.
+  final bool taxIncluded;
   final double total;
 
   const _Totals({
@@ -486,6 +645,7 @@ class _Totals extends StatelessWidget {
     required this.couponDiscount,
     required this.shipping,
     required this.tax,
+    required this.taxIncluded,
     required this.total,
   });
 
@@ -528,10 +688,10 @@ class _Totals extends StatelessWidget {
             _row(context, l10n.cartSubtotal, formatMoney(subtotal, currency)),
             if (offersDiscount > 0)
               _row(context, l10n.cartDiscount,
-                  '-${formatMoney(offersDiscount, currency)}'),
+                  formatMoney(offersDiscount, currency, sign: '-')),
             if (couponCode != null)
               _row(context, '${l10n.couponRowLabel} ($couponCode)',
-                  '-${formatMoney(couponDiscount, currency)}'),
+                  formatMoney(couponDiscount, currency, sign: '-')),
             if (shipping != null)
               _row(
                   context,
@@ -539,11 +699,13 @@ class _Totals extends StatelessWidget {
                   shipping! > 0
                       ? formatMoney(shipping!, currency)
                       : l10n.shipFreeAmount),
-            if (tax != null)
+            if (tax != null && !taxIncluded)
               _row(context, l10n.cartTax, formatMoney(tax!, currency)),
             const Divider(),
             _row(context, l10n.cartTotal, formatMoney(total, currency),
                 bold: true),
+            if (tax != null && taxIncluded)
+              _row(context, l10n.vatIncluded, formatMoney(tax!, currency)),
           ],
         ),
       ),

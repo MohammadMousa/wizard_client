@@ -35,6 +35,11 @@ flutter:
   assets:
     - assets/sounds/
   fonts:
+    # The Saudi Riyal sign (U+20C1); SIL OFL 1.1, see OFL-saudiriyal.txt.
+    # Shared with wizard_pos and wizard_admin so the mark is the same.
+    - family: Saudi Riyal
+      fonts:
+        - asset: assets/fonts/SaudiRiyal.ttf
     - family: Instrument Sans
       fonts:
         - asset: assets/fonts/InstrumentSans-400.ttf

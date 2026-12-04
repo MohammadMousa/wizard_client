@@ -17,7 +17,7 @@
   "cartSubtotal": "Subtotal",
   "cartTax": "Tax",
   "cartDiscount": "Discount",
-  "cartBeforeDiscount": "Before Discount",
+  "cartOffer": "Offer",
   "cartZeroDueHint": "Add more items to benefit from the offer",
   "cartTotal": "Total",
   "checkoutButton": "Buy & Pay",
@@ -119,6 +119,7 @@
   "profileRegister": "Register",
   "profileChangeStore": "Change Store",
   "profileNoStoreSelected": "No store selected",
+  "profileStoreSelected": "Branch selected",
   "navOrders": "Orders",
   "navSearch": "Search",
   "navCategories": "Categories",
@@ -483,5 +484,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "demoCardNumber": "Card number",
+  "demoCardExpiry": "Expiry (MM/YY)",
+  "demoCardCvv": "CVV",
+  "demoCardNote": "Demo payment: no money is taken, and the card details are not sent.",
+  "demoCardPay": "Pay {amount}",
+  "@demoCardPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payMethodCard": "Card"
 }

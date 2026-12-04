@@ -73,6 +73,10 @@ void main() {
       apiClient.getConfig().catchError((_) => <String, String>{}),
     ); // fire-and-forget warm-up — pays the DNS/TCP/TLS cost now, not at checkout
     await _resolveStartupConfig(apiClient);
+    // The shop's brand; without it the header keeps saying "Wizard".
+    unawaited(apiClient.publicBrand().then((b) {
+      if (b != null) storeConfigService.setBrand(b.name, b.logoUrl);
+    }).catchError((_) {}));
     runApp(WizardApp(apiClient: apiClient));
   }, (error, stack) {
     TraceLog.log('Uncaught zone error: $error\n$stack');
@@ -146,8 +150,12 @@ class WizardApp extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final locale = context.watch<LocaleService>().locale;
+          final shopName = context
+              .watch<StoreConfigService>()
+              .shopName(locale.languageCode);
           return MaterialApp(
-            title: 'Wizard',
+            // The browser tab says the shop's name in the current language.
+            onGenerateTitle: (_) => shopName.isEmpty ? 'Wizard' : shopName,
             debugShowCheckedModeBanner: false,
             theme: buildBrandTheme(Brightness.light,
                 arabic: locale.languageCode == 'ar'),

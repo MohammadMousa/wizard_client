@@ -361,6 +361,55 @@ class ApiClient {
     throw UnknownApiException(resp.statusCode, msg);
   }
 
+  /// GET /api/public/brand — the shop's name in each language and the full
+  /// address of its logo (null when it has none). Null when the call fails
+  /// or the deployment names no company: the app then says "Wizard".
+  Future<({Map<String, dynamic> name, String? logoUrl})?> publicBrand() async {
+    final code = AppConfig.companyCode;
+    if (code.isEmpty) return null;
+    final resp = await _send(() => _http.get(_uri('/api/public/brand')
+        .replace(queryParameters: {'companyCode': code})));
+    if (resp.statusCode != 200) return null;
+    final body = jsonDecode(resp.body);
+    if (body is! Map) return null;
+    String text(String key) => (body[key] as String?)?.trim() ?? '';
+    final name = {
+      if (text('nameEn').isNotEmpty) 'en': text('nameEn'),
+      if (text('nameAr').isNotEmpty) 'ar': text('nameAr'),
+    };
+    final logo = text('logoUrl');
+    return (
+      name: name,
+      logoUrl: logo.isEmpty
+          ? null
+          : logo.startsWith('http')
+              ? logo
+              : _uri(logo).toString(),
+    );
+  }
+
+  /// GET /api/profile — the signed-in customer's name and phone, each null
+  /// when empty. Null when the profile cannot be read: the header then just
+  /// shows an icon and the username.
+  Future<({String? firstName, String? lastName, String? phone})?> profileName(
+      String token) async {
+    final resp = await _send(
+        () => _http.get(_uri('/api/profile'), headers: _headers(token: token)));
+    if (resp.statusCode != 200) return null;
+    final body = jsonDecode(resp.body);
+    if (body is! Map) return null;
+    String? text(String key) {
+      final v = body[key];
+      return v is String && v.trim().isNotEmpty ? v.trim() : null;
+    }
+
+    return (
+      firstName: text('firstName'),
+      lastName: text('lastName'),
+      phone: text('phone'),
+    );
+  }
+
   // GET /api/auth/me — session check on app start
   Future<AuthSession> me(String token) async {
     final resp = await _send(
@@ -771,12 +820,14 @@ class ApiClient {
   }
 
   // POST /api/orders/{id}/pay — Kiosk simulated
-  Future<PayResult> pay(String orderId, {String? simulateOutcome}) async {
+  Future<PayResult> pay(String orderId,
+      {String? method, String? simulateOutcome}) async {
     final resp = await _send(
       () => _http.post(
         _uri('/api/orders/$orderId/pay'),
         headers: _headers(),
         body: jsonEncode({
+          if (method != null) 'method': method,
           if (simulateOutcome != null) 'simulateOutcome': simulateOutcome,
         }),
       ),

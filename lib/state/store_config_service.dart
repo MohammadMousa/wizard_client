@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/local_prefs.dart';
+import '../utils/locale_name.dart';
 
 /// Per-device store binding and system app config (app name from server properties).
 /// storeId null = not configured yet; never use 0 as a sentinel here.
@@ -112,6 +113,26 @@ class StoreConfigService extends ChangeNotifier {
   void setAppName(Map<String, dynamic> nameMap) {
     _appName = nameMap;
     notifyListeners();
+  }
+
+  /// The shop's own brand (name in each language, logo address), read once
+  /// at startup for the company this deployment sells for. Takes the place
+  /// of the app name in the header, footer and browser tab.
+  Map<String, dynamic>? _brandName;
+  String? _brandLogoUrl;
+  String? get brandLogoUrl => _brandLogoUrl;
+
+  void setBrand(Map<String, dynamic>? name, String? logoUrl) {
+    _brandName = name;
+    _brandLogoUrl = logoUrl;
+    notifyListeners();
+  }
+
+  /// The name to show for the shop in [lang]: its brand, else the app
+  /// name from the server's settings, else '' (callers say "Wizard").
+  String shopName(String lang) {
+    final brand = localeName(_brandName, lang);
+    return brand.isNotEmpty ? brand : localeName(_appName, lang);
   }
 }
 

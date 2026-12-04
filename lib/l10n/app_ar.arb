@@ -17,7 +17,7 @@
   "cartSubtotal": "المجموع الفرعي",
   "cartTax": "الضريبة",
   "cartDiscount": "الخصم",
-  "cartBeforeDiscount": "قبل الخصم",
+  "cartOffer": "عرض",
   "cartZeroDueHint": "أضف المزيد من المنتجات للاستفادة من العرض",
   "cartTotal": "الإجمالي",
   "checkoutButton": "الشراء والدفع",
@@ -112,6 +112,7 @@
   "profileRegister": "إنشاء حساب",
   "profileChangeStore": "تغيير المتجر",
   "profileNoStoreSelected": "لم يتم اختيار متجر",
+  "profileStoreSelected": "تم اختيار الفرع",
   "navOrders": "طلباتي",
   "navSearch": "بحث",
   "navCategories": "التصنيفات",
@@ -476,5 +477,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "demoCardNumber": "رقم البطاقة",
+  "demoCardExpiry": "تاريخ الانتهاء (شهر/سنة)",
+  "demoCardCvv": "رمز التحقق",
+  "demoCardNote": "دفع تجريبي: لا يُخصم أي مبلغ، ولا تُرسل بيانات البطاقة.",
+  "demoCardPay": "ادفع {amount}",
+  "payMethodCard": "بطاقة"
 }

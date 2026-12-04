@@ -214,15 +214,15 @@ class _WebCartPanelState extends State<WebCartPanel> with CartActions {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           row(l10n.cartSubtotal,
-              formatMoney(quote?.subtotal ?? 0, currency)),
+              formatMoney(quote?.itemsTotal ?? 0, currency)),
           if (offers > 0.004)
-            row(l10n.cartDiscount, '-${formatMoney(offers, currency)}',
+            row(l10n.cartDiscount, formatMoney(offers, currency, sign: '-'),
                 color: c.good),
           if (coupon != null)
             row('${l10n.couponRowLabel} ${coupon.code}',
-                '-${formatMoney(coupon.discountAmount, currency)}',
+                formatMoney(coupon.discountAmount, currency, sign: '-'),
                 color: c.good),
-          if (quote?.vatEnabled ?? cfg.vatEnabled)
+          if ((quote?.vatEnabled ?? cfg.vatEnabled) && cfg.pricesExcludeVat)
             row(l10n.cartTax, formatMoney(quote?.tax ?? 0, currency)),
           const SizedBox(height: 8),
           const DashedRule(),
@@ -237,8 +237,11 @@ class _WebCartPanelState extends State<WebCartPanel> with CartActions {
               ),
             ],
           ),
-          if (cfg.vatEnabled && !cfg.pricesExcludeVat)
-            Text(l10n.vatIncluded,
+          if ((quote?.vatEnabled ?? cfg.vatEnabled) && !cfg.pricesExcludeVat)
+            Text(
+                quote == null
+                    ? l10n.vatIncluded
+                    : '${l10n.vatIncluded} ${formatMoney(quote.tax, currency)}',
                 style: TextStyle(fontSize: 12, color: c.ink3)),
         ],
       ),
@@ -257,6 +260,7 @@ class _Line extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final flow = context.read<OrderFlowController>();
     final l = line;
+    final currency = context.watch<StoreConfigService>().storeCurrency;
     final discount = l?.discountAmount ?? 0.0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -283,7 +287,11 @@ class _Line extends StatelessWidget {
                     style: Brand.display(context,
                         size: 14, weight: FontWeight.w600, height: 1.25)),
                 if (discount > 0)
-                  Text(l10n.cartBeforeDiscount,
+                  Text(
+                      offerLabel(l?.offer?.name,
+                          localeService.locale.languageCode, l10n.cartOffer),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: c.good)),
                 const SizedBox(height: 6),
                 QuantityStepper(
@@ -298,7 +306,10 @@ class _Line extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(l == null ? '—' : (l.lineTotal - discount).toStringAsFixed(2),
+          Text(
+              l == null
+                  ? '—'
+                  : formatMoney(l.lineTotal - discount, currency),
               style: Brand.display(context, size: 15)),
         ],
       ),

@@ -81,7 +81,7 @@ class _CartScreenState extends State<CartScreen> with CartActions {
                     ),
             ),
             _CartSummaryCard(
-              subtotal: empty ? 0 : quote?.subtotal ?? 0.0,
+              subtotal: empty ? 0 : quote?.itemsTotal ?? 0.0,
               tax: (quote?.vatEnabled ?? cfg.vatEnabled)
                   ? (empty ? 0 : quote?.tax ?? 0.0)
                   : null,
@@ -160,6 +160,7 @@ class _Line extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final flow = context.read<OrderFlowController>();
     final l = line;
+    final currency = context.watch<StoreConfigService>().storeCurrency;
     final discount = l?.discountAmount ?? 0.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -186,7 +187,11 @@ class _Line extends StatelessWidget {
                     style: Brand.display(context,
                         size: 15, weight: FontWeight.w600, height: 1.25)),
                 if (discount > 0)
-                  Text(l10n.cartBeforeDiscount,
+                  Text(
+                      offerLabel(l?.offer?.name,
+                          localeService.locale.languageCode, l10n.cartOffer),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: c.good)),
                 const SizedBox(height: 8),
                 QuantityStepper(
@@ -205,12 +210,15 @@ class _Line extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (l != null && discount > 0)
-                Text(l.lineTotal.toStringAsFixed(2),
+                Text(formatMoney(l.lineTotal, currency),
                     style: TextStyle(
                         fontSize: 12,
                         color: c.ink3,
                         decoration: TextDecoration.lineThrough)),
-              Text(l == null ? '—' : (l.lineTotal - discount).toStringAsFixed(2),
+              Text(
+                  l == null
+                      ? '—'
+                      : formatMoney(l.lineTotal - discount, currency),
                   style: Brand.display(context, size: 16)),
             ],
           ),
@@ -362,7 +370,7 @@ class _CartSummaryCardState extends State<_CartSummaryCard> {
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Text(
-                            '-${_fmt(coupon.discountAmount, widget.currency)}',
+                            _fmt(coupon.discountAmount, widget.currency, sign: '-'),
                             style: TextStyle(
                                 color: Brand.good,
                                 fontWeight: FontWeight.w700),
@@ -392,6 +400,8 @@ class _CartSummaryCardState extends State<_CartSummaryCard> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Column(
                       children: [
+                        _SummaryRow(l10n.cartSubtotal, widget.subtotal, currency: widget.currency),
+                        const SizedBox(height: 4),
                         if (offersDiscount > 0) ...[
                           _SummaryRow(
                             l10n.cartDiscount,
@@ -408,11 +418,11 @@ class _CartSummaryCardState extends State<_CartSummaryCard> {
                           ),
                           const SizedBox(height: 4),
                         ],
-                        _SummaryRow(l10n.cartSubtotal, widget.subtotal, currency: widget.currency),
-                        if (widget.tax != null) ...[
-                          const SizedBox(height: 4),
-                          _SummaryRow(l10n.cartTax, widget.tax!, currency: widget.currency),
-                        ],
+                        if (widget.tax != null)
+                          _SummaryRow(
+                              widget.vatIncluded ? l10n.vatIncluded : l10n.cartTax,
+                              widget.tax!,
+                              currency: widget.currency),
                       ],
                     ),
                   ),
@@ -498,4 +508,5 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
-String _fmt(double amount, String? currency) => formatMoney(amount, currency);
+String _fmt(double amount, String? currency, {String sign = ''}) =>
+    formatMoney(amount, currency, sign: sign);

@@ -189,7 +189,9 @@ class _HomeHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final lang = localeService.locale.languageCode;
     final cfg = context.watch<StoreConfigService>();
-    final username = context.watch<AuthService>().username;
+    final auth = context.watch<AuthService>();
+    auth.loadFirstName(context.read<ApiClient>());
+    final letter = auth.avatarLetter;
     final branch = localeName(cfg.storeDisplayName, lang);
     final app = localeName(cfg.appName, lang);
     final title = branch.isNotEmpty
@@ -255,9 +257,9 @@ class _HomeHeader extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 22,
                   backgroundColor: translucent,
-                  child: username == null || username.isEmpty
+                  child: letter == null
                       ? const Icon(Icons.person_outline, color: Colors.white)
-                      : Text(username.characters.first.toUpperCase(),
+                      : Text(letter,
                           style: Brand.display(context,
                               size: 15, color: Colors.white)),
                 ),

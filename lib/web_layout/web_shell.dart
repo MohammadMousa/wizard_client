@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../services/api_client.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../router/app_router.dart';
 import '../state/auth_service.dart';
@@ -215,8 +216,11 @@ class _Header extends StatelessWidget {
     final roomy = width >= railFrom;
     final lang = localeService.locale.languageCode;
     final cfg = context.watch<StoreConfigService>();
-    final username = context.watch<AuthService>().username;
-    final app = localeName(cfg.appName, lang);
+    final auth = context.watch<AuthService>();
+    auth.loadFirstName(context.read<ApiClient>());
+    final letter = auth.avatarLetter;
+    final app = cfg.shopName(lang);
+    final logo = cfg.brandLogoUrl;
     final branch = localeName(cfg.storeDisplayName, lang);
     final translucent = Colors.white.withValues(alpha: 0.08);
 
@@ -275,7 +279,22 @@ class _Header extends StatelessWidget {
               InkWell(
                 onTap: () => openSection(context, BottomNavTab.home),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.auto_awesome, color: c.saffron, size: 24),
+                  // The shop's logo; the Wizard mark when it has none or
+                  // it cannot be loaded.
+                  if (logo != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(logo,
+                          width: 34,
+                          height: 34,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(
+                              Icons.auto_awesome,
+                              color: c.saffron,
+                              size: 24)),
+                    )
+                  else
+                    Icon(Icons.auto_awesome, color: c.saffron, size: 24),
                   if (roomy) ...[
                     const SizedBox(width: 10),
                     ConstrainedBox(
@@ -408,10 +427,10 @@ class _Header extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 20,
                     backgroundColor: c.saffron,
-                    child: username == null || username.isEmpty
+                    child: letter == null
                         ? const Icon(Icons.person_outline,
                             size: 20, color: Color(0xFF2A1646))
-                        : Text(username.characters.first.toUpperCase(),
+                        : Text(letter,
                             style: Brand.display(context,
                                 size: 14, color: const Color(0xFF2A1646))),
                   ),
@@ -498,8 +517,9 @@ class _Footer extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final lang = localeService.locale.languageCode;
     final cfg = context.watch<StoreConfigService>();
+    final shop = cfg.shopName(lang);
     final names = [
-      localeName(cfg.appName, lang),
+      shop.isEmpty ? l10n.appTitle : shop,
       localeName(cfg.storeDisplayName, lang),
     ].where((x) => x.isNotEmpty).join(', ');
     return Container(

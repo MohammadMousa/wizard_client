@@ -10,6 +10,7 @@ import '../models/order.dart';
 import '../models/payment_method.dart';
 import '../router/app_router.dart';
 import '../services/api_client.dart';
+import '../services/api_exceptions.dart';
 import '../state/auth_service.dart';
 import '../state/browsing_mode_service.dart';
 import '../state/locale_service.dart';
@@ -19,6 +20,7 @@ import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
 import '../widgets/page_column.dart';
+import '../utils/money.dart';
 
 enum _Phase { loading, loaded, paying, waiting, paid, cancelled }
 
@@ -139,7 +141,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
   // ── Simulated payment ────────────────────────────────────────────────────────
 
-  Future<void> _paySimulated({required String outcome}) async {
+  Future<void> _paySimulated(
+      {required String method, required String outcome}) async {
     if (_phase == _Phase.paying) return;
     setState(() {
       _phase = _Phase.paying;
@@ -153,7 +156,11 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     // flight, corrupting Navigator state.
     flow.setPaymentInProgress(true);
     try {
-      final result = await flow.pay(simulateOutcome: outcome);
+      final result =
+          await flow.pay(
+              method: method,
+              simulateOutcome: outcome,
+              forOrder: widget.orderId);
       if (!mounted) return;
       if (result.paid) {
         _onPaid(result.order);
@@ -165,8 +172,16 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           _declineDetail = result.detail;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _phase = _Phase.loaded);
+    } catch (e) {
+      // Say why instead of silently showing the unpaid invoice again.
+      if (mounted) {
+        setState(() {
+          _phase = _Phase.loaded;
+          _sessionError = e is ApiException
+              ? e.message
+              : AppLocalizations.of(context)!.paymentDeclined;
+        });
+      }
     } finally {
       flow.setPaymentInProgress(false);
     }
@@ -186,7 +201,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     final flow = context.read<OrderFlowController>();
     try {
       final session = await flow.createPaymentSession(
-          provider: method.key, providerMode: method.provider);
+          provider: method.key,
+          providerMode: method.provider,
+          forOrder: widget.orderId);
 
       if (!mounted) return;
 
@@ -227,7 +244,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     _pollAttempts++;
     final flow = context.read<OrderFlowController>();
     try {
-      final order = await flow.refreshOrder();
+      final order = await flow.refreshOrder(forOrder: widget.orderId);
       if (order.status == 'PAID') {
         _pollTimer?.cancel();
         flow.setPaymentInProgress(false);
@@ -336,98 +353,149 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
   // attempt actually finishes (success, decline, cancel) so a retry works.
   bool _methodHandling = false;
 
-  void _handleMethod(PaymentMethod method) {
-    if (_methodHandling) return;
-    _methodHandling = true;
-    final Future<void> future;
-    if (method.provider == 'SIMULATED') {
-      future = _paySimulated(outcome: 'SUCCESS');
-    } else {
-      // wizard_client only has the browser-redirect flow (the card terminal
-      // and the QR kinds belong to the kiosk app).
-      future = _payWithRedirect(method);
-    }
-    future.whenComplete(() => _methodHandling = false);
-  }
+  // ── Demo card payment ───────────────────────────────────────────────────────
 
-  // ── Payment method popup ──────────────────────────────────────────────────────
-
-  void _showPaymentSheet(PaymentMethod method) {
+  /// The demo method as a card payment: a short card form, filled with a test
+  /// card, then the demo charge. The card details stay on this screen; only
+  /// the method and the outcome go to the server. The decline test card
+  /// (4000 0000 0000 0002) shows a declined payment.
+  void _showDemoCardSheet(PaymentMethod method) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final lang = localeService.locale.languageCode;
     final label = localeName(method.displayName, lang)
         .let((s) => s.isEmpty ? method.key : s);
+    final order = _order;
+    final currency = storeConfigService.storeCurrency ?? order?.currency;
+    final number = TextEditingController(text: '4111 1111 1111 1111');
+    final expiry = TextEditingController(text: '12/28');
+    final cvv = TextEditingController(text: '123');
+    InputDecoration field(String text) => InputDecoration(
+          labelText: text,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          isDense: true,
+        );
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: scheme.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: scheme.primaryContainer,
-              child: Icon(_iconForMethod(method),
-                  color: scheme.onPrimaryContainer, size: 28),
-            ),
-            const SizedBox(height: 12),
-            Text(label,
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-            if (method.provider == 'REDIRECT') ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.payOpenedBrowser,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.outline, fontSize: 13),
-              ),
-            ],
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  _handleMethod(method);
-                },
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: EdgeInsets.fromLTRB(
+            24, 16, 24, 24 + MediaQuery.viewInsetsOf(ctx).bottom),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: scheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
-                child: Text(l10n.payConfirm,
-                    style: const TextStyle(fontSize: 16)),
-              ),
+                Row(children: [
+                  const Icon(Icons.credit_card),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(label,
+                        style: Theme.of(ctx)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+                ]),
+                const SizedBox(height: 16),
+                // Card details are left to right in both languages.
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Column(children: [
+                    TextField(
+                        controller: number,
+                        keyboardType: TextInputType.number,
+                        decoration: field(l10n.demoCardNumber)),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(
+                        child: TextField(
+                            controller: expiry,
+                            keyboardType: TextInputType.datetime,
+                            decoration: field(l10n.demoCardExpiry)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                            controller: cvv,
+                            keyboardType: TextInputType.number,
+                            obscureText: true,
+                            decoration: field(l10n.demoCardCvv)),
+                      ),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Icon(Icons.info_outline, size: 16, color: scheme.outline),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(l10n.demoCardNote,
+                        style:
+                            TextStyle(fontSize: 12, color: scheme.outline)),
+                  ),
+                ]),
+                const SizedBox(height: 20),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16)),
+                  onPressed: () {
+                    final decline = number.text.replaceAll(' ', '') ==
+                        '4000000000000002';
+                    Navigator.of(ctx).pop();
+                    if (_methodHandling) return;
+                    _methodHandling = true;
+                    _paySimulated(
+                            method: method.key,
+                            outcome: decline ? 'FAIL' : 'SUCCESS')
+                        .whenComplete(() => _methodHandling = false);
+                  },
+                  child: Text(
+                      order == null
+                          ? l10n.payConfirm
+                          : l10n.demoCardPay(
+                              formatMoney(order.total, currency)),
+                      style: const TextStyle(fontSize: 16)),
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: Text(l10n.commonCancel),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(AppLocalizations.of(context)!.commonCancel),
-            ),
-          ],
+          ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      number.dispose();
+      expiry.dispose();
+      cvv.dispose();
+    });
   }
 
   IconData _iconForMethod(PaymentMethod method) {
     if (method.provider == 'TERMINAL') return Icons.contactless_outlined;
     return switch (method.key) {
-      'simulated' => Icons.phone_android_outlined,
+      'simulated' => Icons.credit_card, // the demo card payment
       'stripe' => Icons.credit_card,
       'myfatoorah' => Icons.account_balance_outlined,
       _ => method.provider == 'REDIRECT'
@@ -631,7 +699,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                               TraceLog.log(
                                   'Invoice: manual pick ${method.key} (${method.provider})');
                               if (method.provider == 'SIMULATED') {
-                                _showPaymentSheet(method);
+                                _showDemoCardSheet(method);
                               } else {
                                 _payWithRedirect(method);
                               }
@@ -820,33 +888,14 @@ class _InvoiceHeaderCard extends StatelessWidget {
             l10n.invoiceDueLabel,
             style: TextStyle(fontSize: 12, color: scheme.outline),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                due.toStringAsFixed(2),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: dueColor,
-                      height: 1.1,
-                    ),
-              ),
-              if (currency != null) ...[
-                const SizedBox(width: 4),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    _currencySymbol(currency),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: dueColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+          // One unit: the riyal sign sits at the number's size and colour.
+          Text(
+            formatMoney(due, currency),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: dueColor,
+                  height: 1.1,
                 ),
-              ],
-            ],
           ),
         ],
       );
@@ -951,7 +1000,7 @@ class _InvoiceHeaderCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       l10n.invoicePaidVia(
-                          _displayMethod(order.paymentMethod!)),
+                          _displayMethod(order.paymentMethod!, l10n)),
                       style: TextStyle(
                         color: Brand.good,
                         fontSize: 13,
@@ -974,14 +1023,14 @@ class _InvoiceHeaderCard extends StatelessWidget {
   }
 }
 
-String _displayMethod(String key) {
+String _displayMethod(String key, AppLocalizations l10n) {
   switch (key.toLowerCase()) {
     case 'stripe':
       return 'Stripe';
     case 'myfatoorah':
       return 'MyFatoorah';
     case 'simulated':
-      return 'Terminal';
+      return l10n.payMethodCard; // the demo card payment
     default:
       return key;
   }
@@ -1003,6 +1052,18 @@ class _CollapsibleItems extends StatefulWidget {
 
 class _CollapsibleItemsState extends State<_CollapsibleItems> {
   bool _expanded = false;
+  bool _sized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Open on wide screens, where there is room for the items; the customer
+    // can still fold them away.
+    if (!_sized) {
+      _sized = true;
+      _expanded = MediaQuery.sizeOf(context).width >= 900;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1094,6 +1155,17 @@ class _CollapsibleItemsState extends State<_CollapsibleItems> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: Column(
                 children: [
+                  // Same reading as checkout: the lines before any discount,
+                  // then the discounts and shipping, then the total.
+                  _SummaryRow(
+                    label: l10n.cartSubtotal,
+                    value: _formatPrice(
+                        widget.order.items
+                            .fold<double>(0, (s, i) => s + i.lineTotal),
+                        widget.currency),
+                    scheme: scheme,
+                  ),
+                  const SizedBox(height: 4),
                   // The order's discount includes the coupon's share, so the
                   // offers' part is what is left once the coupon is taken out.
                   if (widget.order.discountAmount -
@@ -1143,13 +1215,9 @@ class _CollapsibleItemsState extends State<_CollapsibleItems> {
                       ),
                     const SizedBox(height: 4),
                   ],
-                  _SummaryRow(
-                    label: l10n.cartSubtotal,
-                    value: _formatPrice(widget.order.subtotal, widget.currency),
-                    scheme: scheme,
-                  ),
-                  if (widget.order.vatEnabled) ...[
-                    const SizedBox(height: 4),
+                  // Prices without VAT: the tax is added before the total.
+                  if (widget.order.vatEnabled &&
+                      storeConfigService.pricesExcludeVat) ...[
                     _SummaryRow(
                       label: l10n.cartTax,
                       value: _formatPrice(widget.order.tax, widget.currency),
@@ -1163,6 +1231,16 @@ class _CollapsibleItemsState extends State<_CollapsibleItems> {
                     scheme: scheme,
                     bold: true,
                   ),
+                  // Prices with VAT: it is already inside the total.
+                  if (widget.order.vatEnabled &&
+                      !storeConfigService.pricesExcludeVat) ...[
+                    const SizedBox(height: 4),
+                    _SummaryRow(
+                      label: l10n.vatIncluded,
+                      value: _formatPrice(widget.order.tax, widget.currency),
+                      scheme: scheme,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1311,29 +1389,9 @@ class _ShareOption extends StatelessWidget {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 String _formatPrice(double amount, String? currency) {
-  final formatted = amount.toStringAsFixed(2);
-  if (currency == null) return formatted;
-  final upper = currency.toUpperCase();
-  if (upper == 'SAR') return '$formatted ﷼';
-  if (upper == 'USD') return '\$$formatted';
-  if (upper == 'EUR') return '€$formatted';
-  return '$formatted $currency';
+  return formatMoney(amount, currency);
 }
 
-String _currencySymbol(String? currency) {
-  if (currency == null) return '';
-
-  switch (currency.toUpperCase()) {
-    case 'SAR':
-      return '﷼';
-    case 'USD':
-      return '\$';
-    case 'EUR':
-      return '€';
-    default:
-      return currency;
-  }
-}
 
 String _formatDate(String iso) {
   try {

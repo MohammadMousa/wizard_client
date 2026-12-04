@@ -64,7 +64,9 @@ void main() {
         isFalse);
   });
 
-  test('only browser payments are offered', () async {
+  // The demo card payment (SIMULATED) is listed only by showcase and
+  // development servers; a customer can complete it like a browser payment.
+  test('only browser payments and the demo card are offered', () async {
     final (api, _) = fake([
       for (final p in ['CASH', 'SIMULATED', 'QR_LINK', 'TERMINAL', 'REDIRECT'])
         {
@@ -76,7 +78,7 @@ void main() {
         }
     ]);
     final methods = await api.getPaymentMethods(mode: 'NORMAL', storeId: 1);
-    expect(methods.map((m) => m.provider), ['REDIRECT']);
+    expect(methods.map((m) => m.provider), ['SIMULATED', 'REDIRECT']);
   });
 
   test('a decimal quantity and a company without VAT are read', () {

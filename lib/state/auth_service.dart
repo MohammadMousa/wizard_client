@@ -25,6 +25,54 @@ class AuthService extends ChangeNotifier {
   String? mode;
 
   bool get isLoggedIn => token != null;
+
+  /// The customer's name and phone from their profile, for the header avatar
+  /// and the profile sheet. Loaded by [loadFirstName]; null until then or
+  /// when empty.
+  String? firstName;
+  String? lastName;
+  String? profilePhone;
+  String? _firstNameToken;
+
+  /// What the profile sheet calls the customer: the full name, else the
+  /// phone number, else null (the caller falls back to the username).
+  String? get profileTitle {
+    final full = [firstName, lastName]
+        .whereType<String>()
+        .where((s) => s.isNotEmpty)
+        .join(' ');
+    if (full.isNotEmpty) return full;
+    final phone = profilePhone;
+    // Left to right, so "+966…" keeps its plus sign in front in Arabic.
+    return phone == null ? null : '\u2066$phone\u2069';
+  }
+
+  /// The avatar's letter: the first name's first letter, or null for the
+  /// person icon. Never the username: for a phone account that is a number.
+  String? get avatarLetter {
+    final name = firstName;
+    if (token == null || name == null || name.isEmpty) return null;
+    return name.characters.first.toUpperCase();
+  }
+
+  /// Reads the first name once per session; safe to call on every build.
+  Future<void> loadFirstName(ApiClient api) async {
+    final t = token;
+    if (t == null || _firstNameToken == t) return;
+    _firstNameToken = t;
+    ({String? firstName, String? lastName, String? phone})? profile;
+    try {
+      profile = await api.profileName(t);
+    } catch (_) {
+      _firstNameToken = null; // try again on a later build
+      return;
+    }
+    if (token != t || profile == null) return;
+    firstName = profile.firstName;
+    lastName = profile.lastName;
+    profilePhone = profile.phone;
+    notifyListeners();
+  }
   bool get hasSelectedStore => sessionStoreId != null;
 
   void applyConfig(Map<String, String> config) {
@@ -42,6 +90,12 @@ class AuthService extends ChangeNotifier {
   }
 
   void _applySession(AuthSession session, {String? tokenOverride}) {
+    if (tokenOverride != null && tokenOverride != token) {
+      firstName = null; // another account: its name is loaded again
+      lastName = null;
+      profilePhone = null;
+      _firstNameToken = null;
+    }
     if (tokenOverride != null) token = tokenOverride;
     userId = session.userId;
     username = session.username;
@@ -179,6 +233,10 @@ class AuthService extends ChangeNotifier {
 
   void _clearSessionMemory() {
     token = null;
+    firstName = null;
+    lastName = null;
+    profilePhone = null;
+    _firstNameToken = null;
     userId = null;
     username = null;
     sessionStoreId = null;

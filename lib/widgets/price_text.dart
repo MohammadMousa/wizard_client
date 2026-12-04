@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/brand.dart';
+import '../utils/money.dart';
 
 /// A price as the design writes it: a bold figure and a small currency.
 class PriceText extends StatelessWidget {
@@ -17,15 +18,19 @@ class PriceText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = WizardColors.of(context);
+    final riyal = currency?.toUpperCase() == 'SAR';
+    // The riyal sign is part of the figure (same size and colour, one
+    // left-to-right unit); a currency code stays small beside it.
+    final figure = riyal
+        ? formatMoney(amount, currency)
+        : amount.toStringAsFixed(2);
     final small = [
-      if (currency != null) currency!,
+      if (!riyal && currencyLabel(currency).isNotEmpty) currencyLabel(currency),
       if (note != null) note!,
     ].join(', ');
     return Text.rich(
       TextSpan(children: [
-        TextSpan(
-            text: amount.toStringAsFixed(2),
-            style: Brand.display(context, size: size)),
+        TextSpan(text: figure, style: Brand.display(context, size: size)),
         if (small.isNotEmpty)
           TextSpan(
               text: ' $small',

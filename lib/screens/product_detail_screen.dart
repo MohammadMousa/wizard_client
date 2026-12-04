@@ -6,8 +6,10 @@ import '../models/product.dart';
 import '../router/app_router.dart';
 import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
+import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
+import '../utils/money.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -40,7 +42,8 @@ class ProductDetailScreen extends StatelessWidget {
             Text(name, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              product.price.toStringAsFixed(2),
+              formatMoney(product.price,
+                  context.watch<StoreConfigService>().storeCurrency),
               style: theme.textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
             ),

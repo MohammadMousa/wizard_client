@@ -8,6 +8,7 @@ import '../services/api_client.dart';
 import '../state/auth_service.dart';
 import '../state/locale_service.dart';
 import '../state/store_config_service.dart';
+import '../utils/locale_name.dart';
 
 /// Profile bottom sheet — shown from the AppBar profile icon in Normal mode.
 /// Contains: session info, language switcher, store/orders/logout actions.
@@ -37,15 +38,23 @@ class _ProfileSheetState extends State<ProfileSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
+    final auth = context.watch<AuthService>();
+    auth.loadFirstName(context.read<ApiClient>());
     final loggedIn = authService.isLoggedIn;
-    final storeName = context.watch<StoreConfigService>().storeName;
+    final cfg = context.watch<StoreConfigService>();
+    final currentLocale = context.watch<LocaleService>().locale;
+    // The branch's name in the app's language, as the home header shows it.
+    final branch = localeName(cfg.storeDisplayName, currentLocale.languageCode);
     final storeId = authService.hasSelectedStore
         ? authService.sessionStoreId
-        : context.watch<StoreConfigService>().storeId;
-    final storeLabel = storeName ??
-        (storeId != null ? 'Store #$storeId' : l10n.profileNoStoreSelected);
-
-    final currentLocale = context.watch<LocaleService>().locale;
+        : cfg.storeId;
+    final storeLabel = branch.isNotEmpty
+        ? branch
+        : (cfg.storeName?.isNotEmpty ?? false)
+            ? cfg.storeName!
+            : storeId != null
+                ? l10n.profileStoreSelected
+                : l10n.profileNoStoreSelected;
 
     return SafeArea(
       child: Padding(
@@ -79,11 +88,12 @@ class _ProfileSheetState extends State<ProfileSheet> {
             // Name / guest label
             if (loggedIn) ...[
               Text(
-                // A Telegram account's generated name means nothing to its
-                // owner.
-                (authService.username ?? '').startsWith('tg-')
-                    ? l10n.telegramAccount
-                    : authService.username ?? '',
+                // The customer's name, else their phone number. A Telegram
+                // account's generated username means nothing to its owner.
+                auth.profileTitle ??
+                    ((authService.username ?? '').startsWith('tg-')
+                        ? l10n.telegramAccount
+                        : authService.username ?? ''),
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium

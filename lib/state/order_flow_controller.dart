@@ -315,13 +315,19 @@ class OrderFlowController extends ChangeNotifier {
 
   /// A decline (paid:false) is a normal return value, not a thrown error —
   /// callers check `.paid`, they don't wrap this in try/catch for that case.
-  Future<PayResult> pay({String? simulateOutcome}) async {
-    if (orderId == null) {
+  ///
+  /// [forOrder] pays an order other than the one just placed, such as an
+  /// unpaid order opened again from the order list.
+  Future<PayResult> pay(
+      {String? method, String? simulateOutcome, String? forOrder}) async {
+    final id = forOrder ?? orderId;
+    if (id == null) {
       throw StateError('pay() called before checkout()');
     }
     _setBusy(true);
     try {
-      lastPayResult = await _api.pay(orderId!, simulateOutcome: simulateOutcome);
+      lastPayResult = await _api.pay(id,
+          method: method, simulateOutcome: simulateOutcome);
       order = lastPayResult!.order;
       lastError = null;
       return lastPayResult!;
@@ -333,11 +339,12 @@ class OrderFlowController extends ChangeNotifier {
     }
   }
 
-  Future<WizardOrder> refreshOrder() async {
-    if (orderId == null) {
+  Future<WizardOrder> refreshOrder({String? forOrder}) async {
+    final id = forOrder ?? orderId;
+    if (id == null) {
       throw StateError('refreshOrder() called before checkout()');
     }
-    order = await _api.getOrder(orderId!);
+    order = await _api.getOrder(id);
     notifyListeners();
     return order!;
   }
@@ -372,11 +379,14 @@ class OrderFlowController extends ChangeNotifier {
   /// Starts a hosted-checkout session and returns the URL to open in the
   /// browser.
   Future<PaymentSessionResult> createPaymentSession(
-      {required String provider, required String providerMode}) async {
-    if (orderId == null) {
+      {required String provider,
+      required String providerMode,
+      String? forOrder}) async {
+    final id = forOrder ?? orderId;
+    if (id == null) {
       throw StateError('createPaymentSession() called before checkout()');
     }
-    return _api.createPaymentSession(orderId!,
+    return _api.createPaymentSession(id,
         provider: provider, providerMode: providerMode);
   }
 

@@ -15,6 +15,7 @@ import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
+import '../utils/money.dart';
 
 /// Pay screen.
 ///
@@ -281,7 +282,7 @@ class _PayScreenState extends State<PayScreen> {
           if (order != null) ...[
             Center(
               child: Text(
-                '${order.total.toStringAsFixed(2)} ${order.currency ?? ''}',
+                formatMoney(order.total, order.currency),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
