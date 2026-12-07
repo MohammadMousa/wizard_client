@@ -1,17 +1,32 @@
 import 'address.dart';
 
-/// An offer the server applied: only its id and display name.
+/// The name in the app's language: the Arabic name in Arabic when the
+/// server has one, otherwise the main (English) name.
+String _named(String name, String? nameAr, String languageCode) =>
+    languageCode == 'ar' && (nameAr?.trim().isNotEmpty ?? false)
+        ? nameAr!.trim()
+        : name;
+
+String? _optional(dynamic v) => v?.toString();
+
+/// An offer the server applied: its id and display name (optional Arabic).
 class AppliedOffer {
   final int id;
   final String name;
+  final String? nameAr;
 
-  const AppliedOffer({required this.id, required this.name});
+  const AppliedOffer({required this.id, required this.name, this.nameAr});
+
+  String nameIn(String languageCode) => _named(name, nameAr, languageCode);
 
   static AppliedOffer? fromJson(dynamic json) {
     if (json is! Map<String, dynamic>) return null;
     final id = json['id'];
     if (id is! num) return null;
-    return AppliedOffer(id: id.toInt(), name: (json['name'] ?? '').toString());
+    return AppliedOffer(
+        id: id.toInt(),
+        name: (json['name'] ?? '').toString(),
+        nameAr: _optional(json['nameAr']));
   }
 }
 
@@ -20,10 +35,16 @@ class AppliedOffer {
 class AppliedCoupon {
   final String code;
   final String name;
+  final String? nameAr;
   final double discountAmount;
 
   const AppliedCoupon(
-      {required this.code, required this.name, required this.discountAmount});
+      {required this.code,
+      required this.name,
+      this.nameAr,
+      required this.discountAmount});
+
+  String nameIn(String languageCode) => _named(name, nameAr, languageCode);
 
   static AppliedCoupon? fromJson(dynamic json) {
     if (json is! Map<String, dynamic>) return null;
@@ -32,6 +53,7 @@ class AppliedCoupon {
     return AppliedCoupon(
       code: code.toString(),
       name: (json['name'] ?? '').toString(),
+      nameAr: _optional(json['nameAr']),
       discountAmount: (json['discountAmount'] as num?)?.toDouble() ?? 0.0,
     );
   }

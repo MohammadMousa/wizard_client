@@ -10,6 +10,7 @@ import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
 import '../utils/money.dart';
+import '../utils/bidi.dart';
 
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key});
@@ -74,7 +75,7 @@ class SuccessScreen extends StatelessWidget {
                                 : '${l10n.shipLabel} · ${l10n.shipFree}'),
                             subtitle: order.shippingAddress == null
                                 ? null
-                                : Text(order.shippingAddress!.summary),
+                                : Text(isolate(order.shippingAddress!.summary)),
                             trailing: Text(order.shippingAmount > 0
                                 ? formatMoney(
                                     order.shippingAmount, order.currency)

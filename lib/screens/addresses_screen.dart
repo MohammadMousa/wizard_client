@@ -9,6 +9,7 @@ import '../state/auth_service.dart';
 import 'address_form_screen.dart';
 import '../theme/brand.dart';
 import '../widgets/page_column.dart';
+import '../utils/bidi.dart';
 
 /// The customer's saved addresses: list, add, edit, delete, set default.
 /// When opened with [pickMode] a tap on an address returns it to the caller
@@ -141,9 +142,9 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          a.label.isNotEmpty
+                                          isolate(a.label.isNotEmpty
                                               ? a.label
-                                              : a.city,
+                                              : a.city),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 16),
@@ -168,7 +169,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-                                  Text(a.summary),
+                                  Text(isolate(a.summary)),
                                   if (a.recipientName.isNotEmpty ||
                                       a.phone.isNotEmpty)
                                     Padding(
@@ -176,6 +177,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                       child: Text(
                                         [a.recipientName, a.phone]
                                             .where((e) => e.isNotEmpty)
+                                            .map(isolate)
                                             .join(' · '),
                                         style: TextStyle(color: scheme.outline),
                                       ),

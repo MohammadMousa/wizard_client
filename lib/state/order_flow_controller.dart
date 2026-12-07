@@ -145,9 +145,23 @@ class OrderFlowController extends ChangeNotifier {
       existing.quantity += quantity;
     } else {
       cart.add(CartItem(productId: productId, name: name, quantity: quantity));
+      unawaited(_fillFromCatalog(productId));
     }
     notifyListeners();
     unawaited(_refreshQuote());
+  }
+
+  /// Gives an "order again" line the photo and category of the catalogue
+  /// product, as Browse would have. A failed lookup keeps the placeholder.
+  Future<void> _fillFromCatalog(int productId) async {
+    try {
+      final product = await _api.getProductDetail(productId);
+      final line = cart.where((c) => c.productId == productId).firstOrNull;
+      if (line == null) return;
+      line.imageResourceId ??= product.imageResourceId;
+      line.categoryId ??= product.categoryId;
+      notifyListeners();
+    } catch (_) {}
   }
 
   void addProduct(Product product) {

@@ -13,6 +13,7 @@ import '../state/order_flow_controller.dart';
 import '../state/locale_service.dart';
 import '../state/store_config_service.dart';
 import '../theme/brand.dart';
+import '../utils/bidi.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
 import '../utils/shipping.dart';
@@ -287,16 +288,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               children: [
                 if (selectedAddress != null) ...[
                   Text(
-                    selectedAddress.label.isNotEmpty
+                    isolate(selectedAddress.label.isNotEmpty
                         ? selectedAddress.label
-                        : selectedAddress.city,
+                        : selectedAddress.city),
                     style: const TextStyle(
                         fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(selectedAddress.summary),
+                  Text(isolate(selectedAddress.summary)),
                   if (selectedAddress.phone.isNotEmpty)
-                    Text(selectedAddress.phone,
+                    Text(isolate(selectedAddress.phone),
                         style:
                             TextStyle(color: scheme.outline)),
                 ] else
@@ -528,7 +529,7 @@ class _OrderCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 if ((line?.discountAmount ?? 0) > 0)
-                  Text(offerLabel(line?.offer?.name, lang, l10n.cartOffer),
+                  Text(offerLabel(line?.offer, lang, l10n.cartOffer),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: c.good)),

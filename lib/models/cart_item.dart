@@ -7,9 +7,11 @@ class CartItem {
   // add-to-cart time. Baking it in meant switching the app language later
   // couldn't re-resolve a name that was never kept.
   final Map<String, dynamic> name;
-  final int? imageResourceId;
+  // Not final: a line added by "order again" knows only id and name, and
+  // gets its photo and category once the product is looked up.
+  int? imageResourceId;
   int quantity;
-  final int? categoryId;
+  int? categoryId;
 
   CartItem({
     required this.productId,

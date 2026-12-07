@@ -20,7 +20,9 @@ import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../theme/brand.dart';
 import '../widgets/page_column.dart';
+import '../widgets/payment_sheet.dart';
 import '../utils/money.dart';
+import '../utils/bidi.dart';
 
 enum _Phase { loading, loaded, paying, waiting, paid, cancelled }
 
@@ -51,6 +53,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
   Timer? _pollTimer;
   int _pollAttempts = 0;
+  bool _polling = false;
+  bool _sheetOpen = false;
   static const _maxPollAttempts = 150; // ~5 min at 2s
 
   @override
@@ -207,14 +211,17 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
       if (!mounted) return;
 
-      // Standard browser redirect flow (REDIRECT provider — Stripe,
-      // MyFatoorah, or any other hosted-checkout aggregator the backend has
-      // configured; this just opens whatever redirectUrl it returns).
-      final launched = await launchUrl(
-          Uri.parse(session.redirectUrl),
-          mode: LaunchMode.externalApplication);
-      if (!launched) throw Exception('launch failed');
-      if (!mounted) return;
+      // REDIRECT provider (Stripe, MyFatoorah, or any other hosted checkout
+      // the backend has configured): show whatever redirectUrl it returns, in
+      // a sheet on phones and in the browser elsewhere.
+      final url = Uri.parse(session.redirectUrl);
+      final inSheet = paymentSheetSupported;
+      if (!inSheet) {
+        final launched =
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+        if (!launched) throw Exception('launch failed');
+        if (!mounted) return;
+      }
       setState(() {
         _launchingSession = false;
         _phase = _Phase.waiting;
@@ -230,6 +237,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       flow.setPaymentInProgress(true);
       _pollTimer =
           Timer.periodic(const Duration(seconds: 2), (_) => _pollOnce());
+      if (inSheet) _openPaymentSheet(url);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -240,7 +248,29 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     }
   }
 
+  void _openPaymentSheet(Uri url) {
+    setState(() => _sheetOpen = true);
+    showPaymentSheet(context, url).whenComplete(() async {
+      // Already false when the sheet was closed by us, on payment.
+      if (!mounted || !_sheetOpen) return;
+      _sheetOpen = false;
+      // The customer may close it just after paying: ask once more before
+      // offering to pay again.
+      await _pollOnce();
+      if (mounted && _phase == _Phase.waiting) _cancelWaiting();
+    });
+  }
+
+  void _closePaymentSheet() {
+    if (!_sheetOpen) return;
+    _sheetOpen = false;
+    Navigator.of(context).pop();
+  }
+
   Future<void> _pollOnce() async {
+    // One question at a time, so a slow answer can't report "paid" twice.
+    if (_polling) return;
+    _polling = true;
     _pollAttempts++;
     final flow = context.read<OrderFlowController>();
     try {
@@ -248,11 +278,18 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       if (order.status == 'PAID') {
         _pollTimer?.cancel();
         flow.setPaymentInProgress(false);
-        if (mounted) _onPaid(order);
+        if (mounted) {
+          _closePaymentSheet();
+          _onPaid(order);
+        }
         return;
       }
-    } catch (_) {}
-    if (_pollAttempts >= _maxPollAttempts && mounted) {
+    } catch (_) {
+    } finally {
+      _polling = false;
+    }
+    // No time limit while the customer still has the payment page open.
+    if (_pollAttempts >= _maxPollAttempts && !_sheetOpen && mounted) {
       _pollTimer?.cancel();
       flow.setPaymentInProgress(false);
       setState(() => _phase = _Phase.loaded);
@@ -739,11 +776,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             const SizedBox(height: 20),
             Text(l10n.payWaiting, textAlign: TextAlign.center),
             const SizedBox(height: 4),
-            Text(
-              l10n.payOpenedBrowser,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.outline),
-            ),
+            if (!_sheetOpen)
+              Text(
+                l10n.payOpenedBrowser,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.outline),
+              ),
             const SizedBox(height: 24),
             OutlinedButton(
               onPressed: _pollOnce,
@@ -1208,7 +1246,7 @@ class _CollapsibleItemsState extends State<_CollapsibleItems> {
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            '${l10n.invoiceDeliveryAddress}: ${widget.order.shippingAddress!.summary}',
+                            '${l10n.invoiceDeliveryAddress}: ${isolate(widget.order.shippingAddress!.summary)}',
                             style: TextStyle(color: scheme.outline, fontSize: 12),
                           ),
                         ),

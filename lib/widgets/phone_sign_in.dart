@@ -146,6 +146,7 @@ class _PhoneSignInState extends State<PhoneSignIn> {
   String _message(TelegramSignInException e) {
     final l10n = AppLocalizations.of(context)!;
     return switch (e.code) {
+      'PHONE_INVALID' => l10n.addressInvalidPhone,
       'TOO_MANY_REQUESTS' => l10n.tgErrTooManyRequests,
       'TELEGRAM_UNAVAILABLE' => l10n.tgErrUnavailable,
       'CODE_NOT_SENT' => l10n.tgErrNotSent,

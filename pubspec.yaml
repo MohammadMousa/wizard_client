@@ -19,6 +19,7 @@ dependencies:
   shared_preferences: ^2.2.3
   qr_flutter: ^4.1.0
   url_launcher: ^6.3.0
+  webview_flutter: ^4.10.0
   audioplayers: ^6.0.0
   cached_network_image: ^4.0.0
   package_info_plus: ^9.0.1
@@ -28,6 +29,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  webview_flutter_platform_interface: ^2.10.0 # to fake the web view in tests
 
 flutter:
   generate: true

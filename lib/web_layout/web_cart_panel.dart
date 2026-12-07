@@ -288,7 +288,7 @@ class _Line extends StatelessWidget {
                         size: 14, weight: FontWeight.w600, height: 1.25)),
                 if (discount > 0)
                   Text(
-                      offerLabel(l?.offer?.name,
+                      offerLabel(l?.offer,
                           localeService.locale.languageCode, l10n.cartOffer),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

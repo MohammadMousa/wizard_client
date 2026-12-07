@@ -12,6 +12,7 @@ import 'package:wizard_client/services/api_exceptions.dart';
 import 'package:wizard_client/services/local_prefs.dart';
 import 'package:wizard_client/state/auth_service.dart';
 import 'package:wizard_client/state/store_config_service.dart';
+import 'package:wizard_client/utils/locale_name.dart';
 
 /// Records requests and answers each with the same body.
 (ApiClient, List<http.Request>) fake(Object body,
@@ -79,6 +80,25 @@ void main() {
     ]);
     final methods = await api.getPaymentMethods(mode: 'NORMAL', storeId: 1);
     expect(methods.map((m) => m.provider), ['SIMULATED', 'REDIRECT']);
+  });
+
+  test('offer and coupon names follow the language, English when no Arabic',
+      () {
+    final quote = Quote.fromJson({
+      'subtotal': 10, 'tax': 0, 'total': 10,
+      'coupon': {'code': 'C1', 'name': 'Welcome', 'nameAr': 'أهلاً', 'discountAmount': 1},
+      'items': [
+        {'productId': 1, 'name': {'en': 'A'}, 'quantity': 1, 'unitPrice': 5,
+         'lineTotal': 5, 'offer': {'id': 1, 'name': 'Morning', 'nameAr': 'صباحي'}},
+        {'productId': 2, 'name': {'en': 'B'}, 'quantity': 1, 'unitPrice': 5,
+         'lineTotal': 5, 'offer': {'id': 2, 'name': 'Late', 'nameAr': null}},
+      ],
+    });
+    expect(offerLabel(quote.items[0].offer, 'ar', 'x'), 'صباحي');
+    expect(offerLabel(quote.items[0].offer, 'en', 'x'), 'Morning');
+    expect(offerLabel(quote.items[1].offer, 'ar', 'x'), 'Late');
+    expect(offerLabel(null, 'ar', 'x'), 'x');
+    expect(quote.coupon!.nameIn('ar'), 'أهلاً');
   });
 
   test('a decimal quantity and a company without VAT are read', () {

@@ -1,3 +1,5 @@
+import '../models/quote.dart';
+
 /// Extracts a locale-aware display name from a bilingual JSON map
 /// e.g. {"ar": "منتج", "en": "Product"}.
 /// Falls back to 'en', then the first non-empty value, then ''.
@@ -13,12 +15,9 @@ String localeName(Map<String, dynamic>? nameMap, String languageCode) {
   return '';
 }
 
-/// The label of a line's offer: its name when the name is written in the
-/// app's language (Arabic letters for Arabic, none for English), otherwise
-/// [fallback], so a screen never mixes the two languages.
-String offerLabel(String? offerName, String languageCode, String fallback) {
-  final name = offerName?.trim() ?? '';
-  if (name.isEmpty) return fallback;
-  final arabicName = RegExp(r'[\u0600-\u06FF]').hasMatch(name);
-  return arabicName == (languageCode == 'ar') ? name : fallback;
+/// The label of a line's offer: its name in the app's language (the Arabic
+/// name in Arabic, else the English one), or [fallback] when it has none.
+String offerLabel(AppliedOffer? offer, String languageCode, String fallback) {
+  final name = offer?.nameIn(languageCode).trim() ?? '';
+  return name.isEmpty ? fallback : name;
 }

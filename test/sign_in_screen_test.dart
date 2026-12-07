@@ -73,6 +73,7 @@ void main() {
   testWidgets('username and password sign in and return to checkout',
       (tester) async {
     await tester.pumpWidget(app(server()));
+    await tester.pumpAndSettle(); // the form follows the server's answer
     await tester.enterText(find.byType(TextField).first, 'sara');
     await tester.enterText(find.byType(TextField).last, 'secret-password');
     await tester.tap(find.byType(FilledButton));
@@ -86,6 +87,7 @@ void main() {
   testWidgets('a new customer registers and returns to checkout, not to the '
       'branch picker that empties the cart', (tester) async {
     await tester.pumpWidget(app(server()));
+    await tester.pumpAndSettle(); // the form follows the server's answer
     await tester.tap(find.text('New here? Create an account'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'sara');
