@@ -131,6 +131,17 @@ class LocalPrefs {
 
   static Future<void> clearLegacyApiBaseUrl() => _p.remove(_kLegacyApiBaseUrl);
 
+  static const _kThemeMode = 'wizard.theme_mode';
+  static String? get themeMode => _p.getString(_kThemeMode);
+  static Future<void> setThemeMode(String value) =>
+      _p.setString(_kThemeMode, value);
+
+  /// The way of receiving an order the checkout starts on.
+  static const _kShippingMethod = 'wizard.default_shipping';
+  static String? get defaultShippingMethod => _p.getString(_kShippingMethod);
+  static Future<void> setDefaultShippingMethod(String value) =>
+      _p.setString(_kShippingMethod, value);
+
   static const _kDarkTheme = 'wizard.dark_theme';
   static bool get darkTheme => _p.getBool(_kDarkTheme) ?? false;
   static Future<void> setDarkTheme(bool value) =>

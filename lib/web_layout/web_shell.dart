@@ -14,6 +14,7 @@ import '../theme/brand.dart';
 import '../utils/layout.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
+import '../widgets/user_avatar.dart';
 import '../widgets/profile_sheet.dart';
 import '../widgets/wizard_bottom_nav.dart';
 import 'web_cart_panel.dart';
@@ -400,7 +401,7 @@ class _Header extends StatelessWidget {
                           : Icons.dark_mode_outlined,
                       size: 20,
                       color: const Color(0xFFE9E2F5)),
-                  themeService.toggle,
+                  () => themeService.toggle(Theme.of(context).brightness),
                   l10n.themeButton),
               const SizedBox(width: 8),
               tool(
@@ -424,15 +425,12 @@ class _Header extends StatelessWidget {
                     isScrollControlled: true,
                     builder: (_) => const ProfileSheet(),
                   ),
-                  child: CircleAvatar(
+                  child: UserAvatar(
                     radius: 20,
-                    backgroundColor: c.saffron,
-                    child: letter == null
-                        ? const Icon(Icons.person_outline,
-                            size: 20, color: Color(0xFF2A1646))
-                        : Text(letter,
-                            style: Brand.display(context,
-                                size: 14, color: const Color(0xFF2A1646))),
+                    resourceId: auth.avatarResourceId,
+                    letter: letter,
+                    background: c.saffron,
+                    foreground: const Color(0xFF2A1646),
                   ),
                 ),
               ),

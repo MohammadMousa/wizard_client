@@ -1163,7 +1163,9 @@ class _CollapsibleItemsState extends State<_CollapsibleItems> {
                       ),
                     ),
                     Text(
-                      '×${item.quantity}',
+                      item.unitName != null
+                          ? '×${item.unitQuantity} ${localeName(item.unitName!, lang)}'
+                          : '×${item.quantity}',
                       style: TextStyle(
                           color: scheme.outline, fontSize: 13),
                     ),

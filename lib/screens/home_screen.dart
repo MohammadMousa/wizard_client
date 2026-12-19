@@ -17,6 +17,7 @@ import '../utils/layout.dart';
 import '../utils/locale_name.dart';
 import '../web_layout/web_shop.dart';
 import '../utils/reorder.dart';
+import '../widgets/user_avatar.dart';
 import '../widgets/cart_bar.dart';
 import '../widgets/category_art.dart';
 import '../widgets/head_sheet.dart';
@@ -254,14 +255,12 @@ class _HomeHeader extends StatelessWidget {
                   isScrollControlled: true,
                   builder: (_) => const ProfileSheet(),
                 ),
-                child: CircleAvatar(
+                child: UserAvatar(
                   radius: 22,
-                  backgroundColor: translucent,
-                  child: letter == null
-                      ? const Icon(Icons.person_outline, color: Colors.white)
-                      : Text(letter,
-                          style: Brand.display(context,
-                              size: 15, color: Colors.white)),
+                  resourceId: auth.avatarResourceId,
+                  letter: letter,
+                  background: translucent,
+                  foreground: Colors.white,
                 ),
               ),
             ),

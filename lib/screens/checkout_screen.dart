@@ -16,6 +16,7 @@ import '../theme/brand.dart';
 import '../utils/bidi.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
+import '../services/local_prefs.dart';
 import '../utils/shipping.dart';
 import 'address_form_screen.dart';
 import 'addresses_screen.dart';
@@ -64,7 +65,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           await context.read<ApiClient>().getAddresses(authService.token!);
       // Pickup is the default choice; an address that was picked earlier
       // and has since been removed is dropped.
-      flow.shippingMethod ??= 'PICKUP';
+      flow.shippingMethod ??= LocalPrefs.defaultShippingMethod ?? 'PICKUP';
       if (flow.addressId != null &&
           !_addresses.any((a) => a.id == flow.addressId)) {
         await flow.setAddress(null);
@@ -524,7 +525,7 @@ class _OrderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${item.quantity} × ${localeName(item.name, lang)}',
+                Text('${item.quantity} × ${item.unitName != null ? '${localeName(item.unitName!, lang)} ' : ''}${localeName(item.name, lang)}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600)),

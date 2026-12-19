@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
+import '../screens/about_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/cart_screen.dart';
 import '../screens/addresses_screen.dart';
 import '../screens/checkout_screen.dart';
@@ -16,6 +18,7 @@ import '../screens/settings_screen.dart';
 import '../screens/browse_screen.dart';
 import '../screens/store_picker_screen.dart';
 import '../screens/success_screen.dart';
+import '../state/auth_service.dart';
 import '../state/browsing_mode_service.dart';
 import '../state/permission_service.dart';
 import '../widgets/hardware_scan_listener.dart';
@@ -97,6 +100,8 @@ class Routes {
   static const invoice = '/invoice';
   static const orders = '/orders';
   static const addresses = '/addresses';
+  static const profile = '/profile';
+  static const about = '/about';
   static const search = '/search';
   static const categories = '/categories';
 
@@ -141,18 +146,16 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
   final mode = browsingModeService.mode;
   final isRestrictedNav = mode == BrowsingMode.shopping;
 
-  // Settings is for users who hold an edit permission only, in every mode
-  // (a developer needs it in Shopping mode too, to switch back). Anyone else
-  // bounces to Landing, whether or not a button was shown.
-  // Opening it from a scanned `screen=settings` code is allowed for anyone.
+  // Settings is every customer's screen. In restricted navigation it stays
+  // for staff only (a developer needs it to switch back), or for anyone who
+  // scanned a `screen=settings` code. Its developer section has the same rule.
   final settingsOpen = permissionService.canOpenDevTools ||
       settings.arguments == Routes.settingsByScanArg;
-  final settingsDenied = name == Routes.settings && !settingsOpen;
   final allowedInRestricted = Routes.shoppingAllowlist.contains(name) ||
       (name == Routes.settings && settingsOpen);
 
   Widget page;
-  if (settingsDenied || (isRestrictedNav && !allowedInRestricted)) {
+  if (isRestrictedNav && !allowedInRestricted) {
     page = const LandingScreen();
   } else {
     switch (name) {
@@ -204,6 +207,14 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         break;
       case Routes.addresses:
         page = const AddressesScreen();
+        break;
+      case Routes.profile:
+        page = authService.isLoggedIn
+            ? const ProfileScreen()
+            : const LoginScreen();
+        break;
+      case Routes.about:
+        page = const AboutScreen();
         break;
       case Routes.search:
         page = const BrowseScreen(focusSearch: true);

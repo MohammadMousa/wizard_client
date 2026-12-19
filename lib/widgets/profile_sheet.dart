@@ -9,6 +9,7 @@ import '../state/auth_service.dart';
 import '../state/locale_service.dart';
 import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
+import 'user_avatar.dart';
 
 /// Profile bottom sheet — shown from the AppBar profile icon in Normal mode.
 /// Contains: session info, language switcher, store/orders/logout actions.
@@ -57,7 +58,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                 : l10n.profileNoStoreSelected;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -74,14 +75,12 @@ class _ProfileSheetState extends State<ProfileSheet> {
             const SizedBox(height: 20),
 
             // Avatar
-            CircleAvatar(
+            UserAvatar(
               radius: 32,
-              backgroundColor: scheme.primaryContainer,
-              child: Icon(
-                loggedIn ? Icons.person_rounded : Icons.person_outline,
-                size: 36,
-                color: scheme.onPrimaryContainer,
-              ),
+              resourceId: auth.avatarResourceId,
+              letter: auth.avatarLetter,
+              background: scheme.primaryContainer,
+              foreground: scheme.onPrimaryContainer,
             ),
             const SizedBox(height: 12),
 
@@ -140,7 +139,29 @@ class _ProfileSheetState extends State<ProfileSheet> {
             const Divider(),
             const SizedBox(height: 8),
 
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.settings_outlined, color: scheme.primary),
+              title: Text(l10n.navSettings),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final nav = Navigator.of(context);
+                nav.pop();
+                nav.pushNamed(Routes.settings);
+              },
+            ),
             if (loggedIn) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.person_outline, color: scheme.primary),
+                title: Text(l10n.profileEditTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  final nav = Navigator.of(context);
+                  nav.pop();
+                  nav.pushNamed(Routes.profile);
+                },
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.storefront_outlined, color: scheme.primary),

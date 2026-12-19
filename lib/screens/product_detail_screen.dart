@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../models/product.dart';
+import '../services/api_client.dart';
 import '../router/app_router.dart';
 import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
@@ -11,9 +12,28 @@ import '../utils/locale_name.dart';
 import '../theme/brand.dart';
 import '../utils/money.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+class ProductDetailScreen extends StatefulWidget {
   final Product product;
   const ProductDetailScreen({super.key, required this.product});
+
+  @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late Product product = widget.product;
+  ProductUnit? unit; // null = the base unit
+
+  @override
+  void initState() {
+    super.initState();
+    // List responses carry no units; the single-product call does.
+    if (product.units.isEmpty) {
+      context.read<ApiClient>().getProductDetail(product.id).then((p) {
+        if (mounted) setState(() => product = p);
+      }).catchError((_) {});
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +62,33 @@ class ProductDetailScreen extends StatelessWidget {
             Text(name, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              formatMoney(product.price,
+              formatMoney(unit?.priceWithVat ?? product.price,
                   context.watch<StoreConfigService>().storeCurrency),
               style: theme.textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
             ),
+            if (product.units.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: Text(l10n.unitPiece),
+                    selected: unit == null,
+                    onSelected: (_) => setState(() => unit = null),
+                  ),
+                  for (final u in product.units)
+                    ChoiceChip(
+                      label: Text(
+                          '${localeName(u.name, localeService.locale.languageCode)}'
+                          '${u.priceWithVat != null ? ' · ${formatMoney(u.priceWithVat!, context.watch<StoreConfigService>().storeCurrency)}' : ''}'),
+                      selected: unit?.id == u.id,
+                      onSelected: (_) => setState(() => unit = u),
+                    ),
+                ],
+              ),
+            ],
             if (!product.active) ...[
               const SizedBox(height: 8),
               Text(l10n.productDetailUnavailable, style: const TextStyle(color: Brand.bad)),
@@ -63,7 +105,7 @@ class ProductDetailScreen extends StatelessWidget {
                 onPressed: !product.orderableOnline
                     ? null
                     : () {
-                        context.read<OrderFlowController>().addProduct(product);
+                        context.read<OrderFlowController>().addProduct(product, unit: unit);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('$name — ${l10n.productDetailAddToCart}')),
                         );

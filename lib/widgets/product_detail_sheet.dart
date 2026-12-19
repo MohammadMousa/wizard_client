@@ -57,6 +57,7 @@ class ProductDetailSheet extends StatefulWidget {
 
 class _ProductDetailSheetState extends State<ProductDetailSheet> {
   late Product _product = widget.product;
+  ProductUnit? _unit; // null = the base unit
 
   @override
   void initState() {
@@ -65,13 +66,18 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
   }
 
   Future<void> _loadDetail() async {
-    if (_product.imageResourceIds.isNotEmpty && _product.tags.isNotEmpty) return;
     try {
       final full = await context.read<ApiClient>().getProductDetail(_product.id);
       // Keep the list's price: the details answer carries the price without
       // VAT, while lists carry the price the company shows to customers.
       if (mounted) {
-        setState(() => _product = full.copyWith(price: widget.product.price));
+        setState(() {
+          _product = full.copyWith(price: widget.product.price);
+          // Open on the unit already in the cart for this product.
+          final inCart =
+              context.read<OrderFlowController>().cart.where((x) => x.productId == _product.id).firstOrNull;
+          _unit = _product.units.where((u) => u.id == inCart?.unitId).firstOrNull;
+        });
       }
     } catch (_) {}
   }
@@ -85,8 +91,16 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
     final cfg = context.watch<StoreConfigService>();
     final currency = cfg.storeCurrency;
     final qty = flow.cart
-        .where((x) => x.productId == _product.id)
+        .where((x) => x.productId == _product.id && x.unitId == _unit?.id)
         .fold<int>(0, (s, x) => s + x.quantity);
+    final unitPrice = _unit == null
+        ? null
+        : (cfg.vatEnabled && !cfg.pricesExcludeVat
+            ? _unit!.priceWithVat
+            : _unit!.priceExVat);
+    final shownPrice = _unit == null
+        ? _product.price
+        : (unitPrice ?? _product.price * _unit!.factor);
     final categoryId = _product.categoryId ?? widget.product.categoryId;
     final category = context
         .watch<CatalogService>()
@@ -118,9 +132,9 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
     } else if (qty == 0) {
       actions = FilledButton(
           style: buttonStyle,
-          onPressed: () => flow.addProduct(_product),
+          onPressed: () => flow.addProduct(_product, unit: _unit),
           child: Text(
-              '${l10n.productDetailAddToCart}, ${formatMoney(_product.price, currency)}',
+              '${l10n.productDetailAddToCart}, ${formatMoney(shownPrice, currency)}',
               style: label));
     } else {
       actions = Row(children: [
@@ -130,7 +144,7 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
             qty: qty,
             height: 54,
             fullWidth: true,
-            onAdd: () => flow.addProduct(_product),
+            onAdd: () => flow.addProduct(_product, unit: _unit),
             onRemove: () => flow.updateQuantity(_product.id, qty - 1),
           ),
         ),
@@ -165,8 +179,24 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
                     Text(localeName(_product.name, lang),
                         style: Brand.display(context, size: 24, height: 1.15)),
                     const SizedBox(height: 6),
-                    PriceText(_product.price, currency,
+                    PriceText(shownPrice, currency,
                         size: 24, note: vatNote),
+                    if (_product.units.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        ChoiceChip(
+                          label: Text(l10n.unitPiece),
+                          selected: _unit == null,
+                          onSelected: (_) => setState(() => _unit = null),
+                        ),
+                        for (final u in _product.units)
+                          ChoiceChip(
+                            label: Text(localeName(u.name, lang)),
+                            selected: _unit?.id == u.id,
+                            onSelected: (_) => setState(() => _unit = u),
+                          ),
+                      ]),
+                    ],
                     if (description.trim().isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Text(description,

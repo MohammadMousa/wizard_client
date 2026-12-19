@@ -49,7 +49,7 @@ class ProductTile extends StatelessWidget {
       action = QuantityStepper(
         qty: qty,
         fullWidth: true,
-        onAdd: () => flow.addProduct(product),
+        onAdd: () => flow.addProduct(product, keepUnit: true),
         onRemove: () => flow.updateQuantity(product.id, qty - 1),
       );
     } else {
@@ -59,7 +59,7 @@ class ProductTile extends StatelessWidget {
             minimumSize: const Size.fromHeight(44),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14))),
-        onPressed: () => flow.addProduct(product),
+        onPressed: () => flow.addProduct(product, keepUnit: true),
         icon: const Icon(Icons.add, size: 18),
         label: Text(l10n.tileAdd,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),

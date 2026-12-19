@@ -72,6 +72,11 @@ class QuoteLine {
   final double discountAmount;
   final AppliedOffer? offer;
 
+  /// Sold in a larger unit (a box): its name and how many were bought.
+  /// [quantity] stays in base units.
+  final Map<String, dynamic>? unitName;
+  final num? unitQuantity;
+
   const QuoteLine({
     required this.productId,
     required this.name,
@@ -80,6 +85,8 @@ class QuoteLine {
     required this.lineTotal,
     this.discountAmount = 0.0,
     this.offer,
+    this.unitName,
+    this.unitQuantity,
   });
 
   factory QuoteLine.fromJson(Map<String, dynamic> json) => QuoteLine(
@@ -90,6 +97,16 @@ class QuoteLine {
         lineTotal: (json['lineTotal'] as num).toDouble(),
         discountAmount: (json['discountAmount'] as num?)?.toDouble() ?? 0.0,
         offer: AppliedOffer.fromJson(json['offer']),
+        unitName: json['unit'] is Map<String, dynamic>
+            ? {
+                'en': json['unit']['name'] ?? '',
+                'ar': (json['unit']['nameAr'] as String?)?.isNotEmpty == true
+                    ? json['unit']['nameAr']
+                    : json['unit']['name'] ?? '',
+              }
+            : null,
+        unitQuantity:
+            json['unit'] is Map<String, dynamic> ? json['unit']['quantity'] as num? : null,
       );
 }
 

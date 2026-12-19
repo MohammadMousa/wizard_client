@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/auth_session.dart';
 import '../models/store.dart';
+import '../models/user_profile.dart';
 import '../services/api_client.dart';
 import '../services/api_exceptions.dart';
 import '../services/device_info_service.dart';
@@ -32,7 +33,19 @@ class AuthService extends ChangeNotifier {
   String? firstName;
   String? lastName;
   String? profilePhone;
+  int? avatarResourceId;
   String? _firstNameToken;
+
+  /// Takes a freshly read or saved profile, so the header and the account
+  /// screens change together.
+  void applyProfile(UserProfile profile) {
+    _firstNameToken = token;
+    firstName = profile.firstName;
+    lastName = profile.lastName;
+    profilePhone = profile.phone;
+    avatarResourceId = profile.avatarResourceId;
+    notifyListeners();
+  }
 
   /// What the profile sheet calls the customer: the full name, else the
   /// phone number, else null (the caller falls back to the username).
@@ -60,18 +73,17 @@ class AuthService extends ChangeNotifier {
     final t = token;
     if (t == null || _firstNameToken == t) return;
     _firstNameToken = t;
-    ({String? firstName, String? lastName, String? phone})? profile;
+    final UserProfile profile;
     try {
-      profile = await api.profileName(t);
-    } catch (_) {
+      profile = await api.getProfile(t);
+    } on NetworkException {
       _firstNameToken = null; // try again on a later build
       return;
+    } catch (_) {
+      return; // refused: the header keeps its icon
     }
-    if (token != t || profile == null) return;
-    firstName = profile.firstName;
-    lastName = profile.lastName;
-    profilePhone = profile.phone;
-    notifyListeners();
+    if (token != t) return;
+    applyProfile(profile);
   }
   bool get hasSelectedStore => sessionStoreId != null;
 
@@ -94,6 +106,7 @@ class AuthService extends ChangeNotifier {
       firstName = null; // another account: its name is loaded again
       lastName = null;
       profilePhone = null;
+      avatarResourceId = null;
       _firstNameToken = null;
     }
     if (tokenOverride != null) token = tokenOverride;
@@ -236,6 +249,7 @@ class AuthService extends ChangeNotifier {
     firstName = null;
     lastName = null;
     profilePhone = null;
+    avatarResourceId = null;
     _firstNameToken = null;
     userId = null;
     username = null;

@@ -286,6 +286,9 @@ class _Line extends StatelessWidget {
                 Text(localeName(item.name, localeService.locale.languageCode),
                     style: Brand.display(context,
                         size: 14, weight: FontWeight.w600, height: 1.25)),
+                if (item.unitName != null)
+                  Text(localeName(item.unitName!, localeService.locale.languageCode),
+                      style: TextStyle(fontSize: 12, color: c.ink3)),
                 if (discount > 0)
                   Text(
                       offerLabel(l?.offer,

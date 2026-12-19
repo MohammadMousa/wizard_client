@@ -12,6 +12,9 @@ class CartItem {
   int? imageResourceId;
   int quantity;
   int? categoryId;
+  // Sold in a larger unit (a box): quantity then counts boxes. Null = base unit.
+  int? unitId;
+  Map<String, dynamic>? unitName;
 
   CartItem({
     required this.productId,
@@ -19,10 +22,13 @@ class CartItem {
     required this.quantity,
     this.imageResourceId,
     this.categoryId,
+    this.unitId,
+    this.unitName,
   });
 
   Map<String, dynamic> toOrderLine() => {
         'productId': productId,
         'quantity': quantity,
+        if (unitId != null) 'unitId': unitId,
       };
 }

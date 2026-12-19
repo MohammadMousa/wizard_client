@@ -150,3 +150,12 @@ class NetworkException implements Exception {
   @override
   String toString() => 'Network error: $cause';
 }
+
+/// A refused profile change. [code] is PHONE_TAKEN, EMAIL_TAKEN, PHONE_LOCKED
+/// or FIELD_INVALID (then [field] names it).
+class ProfileException extends ApiException {
+  final String? code;
+  final String? field;
+  const ProfileException(super.statusCode, super.message,
+      {this.code, this.field});
+}

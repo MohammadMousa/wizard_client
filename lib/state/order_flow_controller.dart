@@ -98,7 +98,10 @@ class OrderFlowController extends ChangeNotifier {
       if (product.soldByWeight) {
         throw const ProductNotSellableException(409, 'Sold by weight');
       }
-      _addOrIncrement(product);
+      _addOrIncrement(product,
+          unit: product.units
+              .where((u) => u.id == product.scannedUnitId)
+              .firstOrNull);
       notifyListeners();
       unawaited(_refreshQuote());
       return product;
@@ -120,14 +123,20 @@ class OrderFlowController extends ChangeNotifier {
   /// manual add from Browse/Search/Product Detail, and the simulator's
   /// fake scan. The success sound fires here, not per-caller, so it never
   /// has to be re-wired when a new add-to-cart entry point shows up.
-  void _addOrIncrement(Product product) {
+  void _addOrIncrement(Product product,
+      {ProductUnit? unit, bool keepUnit = false}) {
     final existing = cart.where((c) => c.productId == product.id);
-    if (existing.isNotEmpty) {
+    // keepUnit: a plain + on a tile adds one more of whatever is in the cart.
+    if (existing.isNotEmpty && (keepUnit || existing.first.unitId == unit?.id)) {
       existing.first.quantity += 1;
     } else {
+      // A product is on one line only: another unit replaces the old line.
+      cart.removeWhere((c) => c.productId == product.id);
       cart.add(CartItem(productId: product.id, name: product.name, quantity: 1,
           imageResourceId: product.imageResourceId,
-          categoryId: product.categoryId));
+          categoryId: product.categoryId,
+          unitId: unit?.id,
+          unitName: unit?.name));
     }
     ScanSoundService.playSuccess();
     lastTouchedProductId = product.id;
@@ -164,9 +173,9 @@ class OrderFlowController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  void addProduct(Product product) {
+  void addProduct(Product product, {ProductUnit? unit, bool keepUnit = false}) {
     if (product.soldByWeight) return;
-    _addOrIncrement(product);
+    _addOrIncrement(product, unit: unit, keepUnit: keepUnit);
     notifyListeners();
     unawaited(_refreshQuote());
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
@@ -13,6 +14,7 @@ import '../models/product.dart';
 import '../models/product_page.dart';
 import '../models/quote.dart';
 import '../models/store.dart';
+import '../models/user_profile.dart';
 import '../models/telegram_request.dart';
 import 'api_exceptions.dart';
 import 'app_info.dart';
@@ -388,27 +390,110 @@ class ApiClient {
     );
   }
 
-  /// GET /api/profile — the signed-in customer's name and phone, each null
-  /// when empty. Null when the profile cannot be read: the header then just
-  /// shows an icon and the username.
-  Future<({String? firstName, String? lastName, String? phone})?> profileName(
-      String token) async {
-    final resp = await _send(
-        () => _http.get(_uri('/api/profile'), headers: _headers(token: token)));
-    if (resp.statusCode != 200) return null;
-    final body = jsonDecode(resp.body);
-    if (body is! Map) return null;
+  // ---- The shop's own pages and contacts (no sign-in needed) -----------
+
+  Future<Map<String, dynamic>> _publicJson(
+      String path, Map<String, String> query) async {
+    final resp = await _send(() => _http.get(
+        _uri(path).replace(queryParameters: {..._company(), ...query}),
+        headers: _headers()));
+    if (resp.statusCode != 200) {
+      throw UnknownApiException(resp.statusCode, _extractMessage(resp));
+    }
+    return jsonDecode(resp.body) as Map<String, dynamic>;
+  }
+
+  /// The address of the company's page [key], or null when it has none.
+  Future<Uri?> shopPageUrl(String key,
+      {required String lang, int? storeId}) async {
+    final body = await _publicJson('/api/public/pages', {
+      'lang': lang,
+      if (storeId != null) 'storeId': '$storeId',
+    });
+    for (final item in body['items'] as List<dynamic>? ?? const []) {
+      if (item is Map && item['key'] == key && item['url'] is String) {
+        final url = item['url'] as String;
+        return url.startsWith('http') ? Uri.parse(url) : _uri(url);
+      }
+    }
+    return null;
+  }
+
+  Future<({String? phone, String? whatsapp, String? email})>
+      supportContact() async {
+    final body = await _publicJson('/api/public/support', const {});
     String? text(String key) {
       final v = body[key];
       return v is String && v.trim().isNotEmpty ? v.trim() : null;
     }
 
     return (
-      firstName: text('firstName'),
-      lastName: text('lastName'),
-      phone: text('phone'),
+      phone: text('supportPhone'),
+      whatsapp: text('supportWhatsapp'),
+      email: text('supportEmail'),
     );
   }
+
+  // ---- Own profile ----------------------------------------------------
+
+  /// A picture or other resource's address (readable without signing in).
+  String resourceUrl(int id) => _uri('/api/resources/$id').toString();
+
+  Future<UserProfile> getProfile(String token) async => _profileFrom(await _send(
+      () => _http.get(_uri('/api/profile'), headers: _headers(token: token))));
+
+  /// Only the fields given change; an empty one is cleared.
+  Future<UserProfile> updateProfile(
+          String token, Map<String, String> changes) async =>
+      _profileFrom(await _once(() => _http.put(_uri('/api/profile'),
+          headers: _headers(token: token), body: jsonEncode(changes))));
+
+  Future<UserProfile> uploadAvatar(String token, Uint8List png) async =>
+      _profileFrom(await _once(() async {
+        final request =
+            http.MultipartRequest('PUT', _uri('/api/profile/avatar'))
+              ..headers['Authorization'] = 'Bearer $token'
+              ..files.add(http.MultipartFile.fromBytes('file', png,
+                  filename: 'avatar.png'));
+        return http.Response.fromStream(await _http.send(request));
+      }));
+
+  Future<UserProfile> deleteAvatar(String token) async =>
+      _profileFrom(await _once(() => _http.delete(_uri('/api/profile/avatar'),
+          headers: _headers(token: token))));
+
+  UserProfile _profileFrom(http.Response resp) {
+    if (resp.statusCode == 200) {
+      return UserProfile.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+    }
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    String? text(String key) {
+      try {
+        return (jsonDecode(resp.body) as Map<String, dynamic>)[key] as String?;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    throw ProfileException(resp.statusCode, msg,
+        code: text('error'), field: text('field'));
+  }
+
+  /// A 401 here means a wrong current password as often as an ended session,
+  /// so it does not sign the customer out (see [_AuthClient]).
+  Future<void> changePassword(String token,
+      {required String current, required String next}) async {
+    final resp = await _once(() => _http.patch(_uri(_passwordPath),
+        headers: _headers(token: token),
+        body: jsonEncode({'currentPassword': current, 'newPassword': next})));
+    if (resp.statusCode == 200) return;
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  static const _passwordPath = '/api/auth/me/password';
 
   // GET /api/auth/me — session check on app start
   Future<AuthSession> me(String token) async {
@@ -1058,6 +1143,7 @@ class _AuthClient extends http.BaseClient {
     }
     final response = await _inner.send(outgoing);
     if (response.statusCode == 401 &&
+        !request.url.path.endsWith(ApiClient._passwordPath) &&
         token != null &&
         request.headers['Authorization'] == 'Bearer $token') {
       await _onSessionExpired?.call(token);

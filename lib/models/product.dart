@@ -1,3 +1,34 @@
+/// A larger unit a product is also sold in (a box of 6). Counted in its own
+/// unit: the server turns the quantity into base units itself.
+class ProductUnit {
+  final int id;
+  final Map<String, dynamic> name;
+  final double factor;
+  final double? priceWithVat;
+  final double? priceExVat;
+
+  const ProductUnit({
+    required this.id,
+    required this.name,
+    required this.factor,
+    this.priceWithVat,
+    this.priceExVat,
+  });
+
+  factory ProductUnit.fromJson(Map<String, dynamic> json) => ProductUnit(
+        id: json['id'] as int,
+        name: {
+          'en': json['name'] ?? '',
+          'ar': (json['nameAr'] as String?)?.isNotEmpty == true
+              ? json['nameAr']
+              : json['name'] ?? '',
+        },
+        factor: (json['factor'] as num?)?.toDouble() ?? 1,
+        priceWithVat: (json['priceWithVat'] as num?)?.toDouble(),
+        priceExVat: (json['priceExVat'] as num?)?.toDouble(),
+      );
+}
+
 class Product {
   final int id;
   final String barcode;
@@ -21,6 +52,13 @@ class Product {
   /// Free-form tags. Populated from GET /api/products/{id} — empty on list responses.
   final List<String> tags;
 
+  /// Extra units it is sold in (active ones only); empty = base unit only.
+  /// Populated from GET /api/products/{id}.
+  final List<ProductUnit> units;
+
+  /// Barcode lookups only: the unit whose own barcode was scanned.
+  final int? scannedUnitId;
+
   const Product({
     required this.id,
     required this.barcode,
@@ -35,6 +73,8 @@ class Product {
     this.imageResourceId,
     this.imageResourceIds = const [],
     this.tags = const [],
+    this.units = const [],
+    this.scannedUnitId,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -57,6 +97,14 @@ class Product {
                 ?.map((e) => e as String)
                 .toList() ??
             const [],
+        units: (json['units'] as List<dynamic>?)
+                ?.whereType<Map<String, dynamic>>()
+                .where((u) => u['active'] != false)
+                .map(ProductUnit.fromJson)
+                .toList() ??
+            const [],
+        scannedUnitId:
+            (json['scannedUnit'] as Map<String, dynamic>?)?['id'] as int?,
       );
 
   Product copyWith({
@@ -85,5 +133,6 @@ class Product {
         imageResourceId: clearAvatar ? null : (imageResourceId ?? this.imageResourceId),
         imageResourceIds: imageResourceIds ?? this.imageResourceIds,
         tags: tags ?? this.tags,
+        units: units,
       );
 }
