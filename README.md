@@ -41,6 +41,8 @@ Built with Flutter: web first, then Android (Linux for development). Arabic and 
 - Download and share the invoice, see past orders and order the same things again.
 - Edit the profile and picture, change the password, manage addresses and signed-in devices.
 
+**On phones:** open the app with fingerprint, face or screen lock. On Android, a link to rate it in Google Play.
+
 **Settings:** Arabic or English; light, dark or automatic appearance; the default way to receive an order; the branch.
 
 ## Layouts
@@ -78,8 +80,9 @@ Android builds read a settings file from `config/` (git-ignored; copy a `*.examp
 - Signed-out browsing needs a backend that allows it (`docs/anonymous-browsing.md` in the backend repository). Only
   branches marked public are shown.
 - Payment is online only; there is no cash on delivery yet.
-- Notifications, saved payment methods, fingerprint or face sign-in, data download, account deletion and app rating
-  are listed in Settings but not available yet.
+- Notifications, saved payment methods, data download and account deletion are listed in Settings but not available
+  yet.
+- The rating link works once the app is published in Google Play.
 - The terms, privacy, FAQ and support entries work once the company has published them.
 - Orders show whether they are paid. Preparation and delivery progress are not tracked yet.
 - Products sold by weight cannot be ordered.

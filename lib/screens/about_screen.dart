@@ -5,6 +5,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../services/app_info.dart';
 import '../state/store_config_service.dart';
 import '../utils/shop_info.dart';
+import '../utils/store_rating.dart';
 import '../widgets/page_column.dart';
 import '../widgets/settings_group.dart';
 
@@ -22,9 +23,6 @@ class AboutScreen extends StatelessWidget {
     final name = brand.isEmpty ? 'Wizard' : brand;
     final logo = shop.brandLogoUrl;
     final mark = Icon(Icons.storefront_outlined, size: 56, color: scheme.primary);
-
-    SettingsRow soon(IconData icon, String label) => SettingsRow(
-        icon: icon, label: label, onTap: () => showNotImplemented(context));
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutTitle)),
@@ -58,7 +56,11 @@ class AboutScreen extends StatelessWidget {
                     label: l10n.aboutPrivacy,
                     onTap: () => openShopPage(
                         context, ShopPage.privacy, l10n.aboutPrivacy)),
-                soon(Icons.star_outline, l10n.rateApp),
+                if (canRateApp)
+                  SettingsRow(
+                      icon: Icons.star_outline,
+                      label: l10n.rateApp,
+                      onTap: () => rateApp(context)),
                 SettingsRow(
                     icon: Icons.mail_outline,
                     label: l10n.aboutContact,

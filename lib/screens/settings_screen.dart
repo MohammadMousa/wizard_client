@@ -8,6 +8,7 @@ import '../router/app_router.dart';
 import '../services/api_client.dart';
 import '../services/app_info.dart';
 import '../services/local_prefs.dart';
+import '../state/app_lock.dart';
 import '../state/auth_service.dart';
 import '../state/browsing_mode_service.dart';
 import '../state/locale_service.dart';
@@ -15,6 +16,7 @@ import '../state/permission_service.dart';
 import '../state/store_config_service.dart';
 import '../state/theme_service.dart';
 import '../utils/shop_info.dart';
+import '../utils/store_rating.dart';
 import '../widgets/page_column.dart';
 import '../widgets/server_connection_panel.dart';
 import '../widgets/settings_group.dart';
@@ -97,6 +99,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await authService.logout(api);
     authService.resolveDefaultStore(api); // fire-and-forget
     navigator.pushNamedAndRemoveUntil(Routes.landing, (r) => false);
+  }
+
+  Future<void> _toggleLock(AppLocalizations l10n) async {
+    await appLock.setEnabled(!appLock.enabled, l10n.biometricReason);
+    if (mounted) setState(() {});
   }
 
   void _open(String route) => Navigator.of(context).pushNamed(route);
@@ -211,7 +218,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ]),
       if (account && loggedIn)
         SettingsGroup(title: l10n.settingsPrivacy, children: [
-          toggle(Icons.fingerprint, l10n.settingsBiometric),
+          if (appLock.supported)
+            SettingsRow(
+              icon: Icons.fingerprint,
+              label: l10n.settingsBiometric,
+              onTap: () => _toggleLock(l10n),
+              control: Switch(
+                  value: appLock.enabled,
+                  onChanged: (_) => _toggleLock(l10n)),
+            ),
           soon(Icons.download_outlined, l10n.settingsDownloadData),
           SettingsRow(
               icon: Icons.delete_outline,
@@ -229,7 +244,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: l10n.settingsFaq,
             onTap: () =>
                 openShopPage(context, ShopPage.faq, l10n.settingsFaq)),
-        soon(Icons.star_outline, l10n.rateApp),
+        if (canRateApp)
+          SettingsRow(
+              icon: Icons.star_outline,
+              label: l10n.rateApp,
+              onTap: () => rateApp(context)),
         if (account)
           SettingsRow(
               icon: Icons.info_outline,

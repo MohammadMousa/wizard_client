@@ -549,5 +549,9 @@
   "supportCall": "اتصل بنا",
   "supportWhatsapp": "واتساب",
   "supportEmail": "البريد الإلكتروني",
-  "couldNotOpen": "تعذر الفتح. حاول مرة أخرى."
+  "couldNotOpen": "تعذر الفتح. حاول مرة أخرى.",
+  "biometricReason": "أكّد هويتك",
+  "appLocked": "التطبيق مقفل",
+  "appUnlock": "فتح القفل",
+  "appUsePassword": "تسجيل الخروج والدخول بكلمة المرور"
 }

@@ -335,7 +335,7 @@ class _WebShopState extends State<WebShop> {
                         width: 4,
                         height: 20,
                         decoration: BoxDecoration(
-                            color: catalog.colorOf(id),
+                            color: catalog.colorOf(id, c.allHue),
                             borderRadius: BorderRadius.circular(4))),
                     const SizedBox(width: 10),
                     Expanded(
@@ -387,7 +387,7 @@ class _WebShopState extends State<WebShop> {
                       width: 4,
                       height: 16,
                       decoration: BoxDecoration(
-                          color: catalog.colorOf(id),
+                          color: catalog.colorOf(id, c.allHue),
                           borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 8),
                   Text(label,

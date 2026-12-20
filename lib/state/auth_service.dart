@@ -7,6 +7,7 @@ import '../models/store.dart';
 import '../models/user_profile.dart';
 import '../services/api_client.dart';
 import '../services/api_exceptions.dart';
+import 'app_lock.dart';
 import '../services/device_info_service.dart';
 import '../services/local_prefs.dart';
 import 'browsing_mode_service.dart';
@@ -257,6 +258,7 @@ class AuthService extends ChangeNotifier {
     defaultStoreId = null;
     mode = null;
     permissionService.clear();
+    if (appLock.enabled) appLock.clear();
   }
 
   /// Drops the session and every locally cached credential because they

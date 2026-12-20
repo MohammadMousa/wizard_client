@@ -71,9 +71,9 @@ class CatalogService extends ChangeNotifier {
   }
 
   /// The color of a category's chip.
-  Color colorOf(int? categoryId) => categoryId == null
-      ? const Color(0xFF5A3590)
-      : styleOf(categoryId).color;
+  /// [all] is the theme's colour for "All" (no category).
+  Color colorOf(int? categoryId, Color all) =>
+      categoryId == null ? all : styleOf(categoryId).color;
 }
 
 final catalogService = CatalogService();

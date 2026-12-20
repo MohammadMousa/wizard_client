@@ -267,7 +267,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
                       width: 4,
                       height: 16,
                       decoration: BoxDecoration(
-                          color: catalog.colorOf(id),
+                          color: catalog.colorOf(id, c.allHue),
                           borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 8),
                   Text(label,

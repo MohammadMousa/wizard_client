@@ -24,7 +24,9 @@ import 'state/permission_service.dart';
 import 'state/startup_connection.dart';
 import 'widgets/connection_gate_overlay.dart';
 import 'state/store_config_service.dart';
+import 'state/app_lock.dart';
 import 'theme/brand.dart';
+import 'widgets/app_lock_overlay.dart';
 import 'theme/company_themes.dart';
 
 void main() {
@@ -74,6 +76,7 @@ void main() {
       apiClient.getConfig().catchError((_) => <String, String>{}),
     ); // fire-and-forget warm-up — pays the DNS/TCP/TLS cost now, not at checkout
     await _resolveStartupConfig(apiClient);
+    await appLock.init();
     // The shop's brand; without it the header keeps saying "Wizard".
     void readBrand() => unawaited(apiClient.publicBrand().then((b) {
           if (b != null) storeConfigService.applyBrand(b);
@@ -190,8 +193,9 @@ class WizardApp extends StatelessWidget {
             onGenerateRoute: onGenerateRoute,
             // Covers every route while the server is unreachable at
             // startup; needs no Overlay so it can sit above the Navigator.
-            builder: (context, child) =>
-                ConnectionGateOverlay(child: child ?? const SizedBox.shrink()),
+            builder: (context, child) => AppLockOverlay(
+                child: ConnectionGateOverlay(
+                    child: child ?? const SizedBox.shrink())),
             initialRoute: Routes.landing,
           );
         },

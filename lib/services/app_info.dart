@@ -27,6 +27,8 @@ class AppInfo {
   /// date, set by tool/bump_version.py on a release build).
   static String get buildNumber => _cached?.buildNumber ?? '?';
 
+  static String get packageName => _cached?.packageName ?? '';
+
   /// When this build was made — stamped by scripts/build_release.sh through
   /// --dart-define=BUILD_TIME. A plain `flutter run` isn't stamped.
   static String get buildTime {

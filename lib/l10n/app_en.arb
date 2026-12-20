@@ -563,5 +563,9 @@
   "supportCall": "Call us",
   "supportWhatsapp": "WhatsApp",
   "supportEmail": "Email",
-  "couldNotOpen": "Could not open. Try again."
+  "couldNotOpen": "Could not open. Try again.",
+  "biometricReason": "Confirm it is you",
+  "appLocked": "Wizard is locked",
+  "appUnlock": "Unlock",
+  "appUsePassword": "Sign out and use my password"
 }

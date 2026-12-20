@@ -123,12 +123,9 @@ class Brand {
   /// The search box on the plum header: white, or deep plum in dark.
   static Color searchFill(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF2A1B42)
+          ? WizardColors.of(context).sheet2
           : Colors.white;
-  static Color searchInk(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFFF1EBFA)
-          : const Color(0xFF24172F);
+  static Color searchInk(BuildContext context) => WizardColors.of(context).ink;
 
   /// Status colors for places that need constants.
   static const Color good = Color(0xFF16794F);

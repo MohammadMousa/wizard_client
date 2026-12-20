@@ -12,7 +12,6 @@ import 'wizard_bottom_nav.dart';
 class FloatingCartBar extends StatelessWidget {
   const FloatingCartBar({super.key});
 
-  static const _ink = Color(0xFF2A1646);
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +41,7 @@ class FloatingCartBar extends StatelessWidget {
                 height: 26,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(
-                    color: _ink, borderRadius: BorderRadius.circular(99)),
+                    color: c.onSaffron, borderRadius: BorderRadius.circular(99)),
                 child: Center(
                   widthFactor: 1,
                   child: Text('$count',
@@ -55,12 +54,12 @@ class FloatingCartBar extends StatelessWidget {
                 child: Text('${l10n.cartItems(count)}, ${l10n.viewCart}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: _ink)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: c.onSaffron)),
               ),
               if (total != null)
                 Text(formatMoney(total, currency),
-                    style: Brand.display(context, size: 18, color: _ink)),
+                    style: Brand.display(context, size: 18, color: c.onSaffron)),
             ]),
           ),
         ),

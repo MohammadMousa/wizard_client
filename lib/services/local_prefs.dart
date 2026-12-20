@@ -142,6 +142,11 @@ class LocalPrefs {
   static Future<void> setDefaultShippingMethod(String value) =>
       _p.setString(_kShippingMethod, value);
 
+  static const _kBiometricLock = 'wizard.biometric_lock';
+  static bool get biometricLock => _p.getBool(_kBiometricLock) ?? false;
+  static Future<void> setBiometricLock(bool value) =>
+      _p.setBool(_kBiometricLock, value);
+
   static const _kCompanyTheme = 'wizard.company_theme';
   static String? get companyThemeKey => _p.getString(_kCompanyTheme);
   static Future<void> setCompanyThemeKey(String? value) => value == null

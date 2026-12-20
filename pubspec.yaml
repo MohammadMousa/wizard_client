@@ -25,6 +25,7 @@ dependencies:
   cached_network_image: ^4.0.0
   package_info_plus: ^9.0.1
   device_info_plus: ^12.4.0
+  local_auth: ^3.0.4
 
 dev_dependencies:
   flutter_test:

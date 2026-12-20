@@ -88,7 +88,7 @@ class WizardBottomNav extends StatelessWidget {
                         Badge(
                           isLabelVisible: tab == BottomNavTab.cart && count > 0,
                           backgroundColor: c.saffron,
-                          textColor: const Color(0xFF2A1646),
+                          textColor: c.onSaffron,
                           label: Text('$count'),
                           child: Icon(icon,
                               color: tab == current ? c.plum : c.ink3),

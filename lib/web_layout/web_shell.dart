@@ -20,7 +20,6 @@ import '../widgets/wizard_bottom_nav.dart';
 import 'web_cart_panel.dart';
 
 const double _maxPage = 1560;
-const _headText = Color(0xFFC9BBE0);
 
 double _gutter(double width) => width < railFrom ? 18 : 32;
 
@@ -260,7 +259,7 @@ class _Header extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: tab == current
                         ? Colors.white
-                        : const Color(0xFFB9AAD3))),
+                        : c.headMuted)),
           ),
         );
 
@@ -366,9 +365,9 @@ class _Header extends StatelessWidget {
                                     searchFocus.requestFocus();
                                   },
                                   child: Text(l10n.searchClear,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 12,
-                                          color: Color(0xFF5A3590))),
+                                          color: c.plum2)),
                                 ),
                           enabledBorder: border,
                           focusedBorder: border.copyWith(
@@ -400,14 +399,14 @@ class _Header extends StatelessWidget {
                           ? Icons.light_mode_outlined
                           : Icons.dark_mode_outlined,
                       size: 20,
-                      color: const Color(0xFFE9E2F5)),
+                      color: c.topbarInk),
                   () => themeService.toggle(Theme.of(context).brightness),
                   l10n.themeButton),
               const SizedBox(width: 8),
               tool(
                   Text(lang == 'ar' ? 'English' : 'العربية',
-                      style: const TextStyle(
-                          fontSize: 13, color: Color(0xFFE9E2F5))),
+                      style: TextStyle(
+                          fontSize: 13, color: c.topbarInk)),
                   () => localeService.setLocale(
                       lang == 'ar' ? const Locale('en') : const Locale('ar')),
                   l10n.settingsLanguage),
@@ -430,7 +429,7 @@ class _Header extends StatelessWidget {
                     resourceId: auth.avatarResourceId,
                     letter: letter,
                     background: c.saffron,
-                    foreground: const Color(0xFF2A1646),
+                    foreground: c.onSaffron,
                   ),
                 ),
               ),
@@ -453,10 +452,11 @@ class _SlashKey extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
             decoration: BoxDecoration(
-                color: const Color(0xFFEDEAF4),
+                color: WizardColors.of(context).ground,
                 borderRadius: BorderRadius.circular(5)),
-            child: const Text('/',
-                style: TextStyle(fontSize: 11, color: Color(0xFF5E5470))),
+            child: Text('/',
+                style: TextStyle(
+                    fontSize: 11, color: WizardColors.of(context).ink2)),
           ),
         ),
       );
@@ -467,11 +467,10 @@ class _CartButton extends StatelessWidget {
   final bool showTotal;
   const _CartButton({required this.onTap, required this.showTotal});
 
-  static const _ink = Color(0xFF2A1646);
-
   @override
   Widget build(BuildContext context) {
     final c = WizardColors.of(context);
+    final ink = c.onSaffron;
     final l10n = AppLocalizations.of(context)!;
     final flow = context.watch<OrderFlowController>();
     final currency = context.watch<StoreConfigService>().storeCurrency;
@@ -489,14 +488,14 @@ class _CartButton extends StatelessWidget {
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.shopping_bag_outlined, size: 20, color: _ink),
+              Icon(Icons.shopping_bag_outlined, size: 20, color: ink),
               const SizedBox(width: 6),
               Text('$count',
-                  style: Brand.display(context, size: 14, color: _ink)),
+                  style: Brand.display(context, size: 14, color: ink)),
               if (showTotal && count > 0 && total != null) ...[
                 const SizedBox(width: 10),
                 Text(formatMoney(total, currency),
-                    style: Brand.display(context, size: 14, color: _ink)),
+                    style: Brand.display(context, size: 14, color: ink)),
               ],
             ]),
           ),
@@ -530,10 +529,10 @@ class _Footer extends StatelessWidget {
         runSpacing: 6,
         children: [
           Text(names,
-              style: const TextStyle(fontSize: 13, color: _headText)),
+              style: TextStyle(fontSize: 13, color: c.headMuted)),
           if (cfg.vatEnabled && !cfg.pricesExcludeVat)
             Text(l10n.pricesIncludeVat,
-                style: const TextStyle(fontSize: 13, color: _headText)),
+                style: TextStyle(fontSize: 13, color: c.headMuted)),
         ],
       ),
     );
