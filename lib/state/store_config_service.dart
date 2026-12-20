@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../services/local_prefs.dart';
+import '../models/shop_brand.dart';
 import '../utils/locale_name.dart';
+import '../theme/company_themes.dart';
+import 'theme_service.dart';
 
 /// Per-device store binding and system app config (app name from server properties).
 /// storeId null = not configured yet; never use 0 as a sentinel here.
@@ -121,6 +124,32 @@ class StoreConfigService extends ChangeNotifier {
   Map<String, dynamic>? _brandName;
   String? _brandLogoUrl;
   String? get brandLogoUrl => _brandLogoUrl;
+
+  /// False while the shop takes no online orders (the server gives no reason).
+  bool takingOrders = true;
+
+  void setTakingOrders(bool value) {
+    if (takingOrders == value) return;
+    takingOrders = value;
+    notifyListeners();
+  }
+
+  /// The company's chosen look; null is Wizard's own.
+  String? themeKey;
+
+  void setThemeKey(String? key) {
+    themeService.setCompanyDefault(CompanyTheme.defaultMode(key));
+    if (themeKey == key) return;
+    themeKey = key;
+    notifyListeners();
+  }
+
+  void applyBrand(ShopBrand brand) {
+    setBrand(brand.name, brand.logoUrl);
+    setTakingOrders(brand.takingOrders);
+    setThemeKey(brand.themeKey);
+    LocalPrefs.setCompanyThemeKey(brand.themeKey);
+  }
 
   void setBrand(Map<String, dynamic>? name, String? logoUrl) {
     _brandName = name;

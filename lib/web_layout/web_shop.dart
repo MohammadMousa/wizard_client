@@ -18,6 +18,7 @@ import '../utils/last_order.dart';
 import '../utils/layout.dart';
 import '../utils/locale_name.dart';
 import '../utils/reorder.dart';
+import '../widgets/shop_closed_note.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/wizard_bottom_nav.dart';
 import 'web_shell.dart';
@@ -432,8 +433,9 @@ class _Hero extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Text(l10n.heroSubtitle(branch),
-                style: const TextStyle(color: Color(0xFFC9BBE0))),
+                style: TextStyle(color: c.headMuted)),
           ),
+        const ShopClosedNote(padding: EdgeInsets.only(top: 14)),
       ],
     );
 
@@ -472,8 +474,7 @@ class _Hero extends StatelessWidget {
                             .join(', '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 13, color: Color(0xFFC9BBE0))),
+                        style: TextStyle(fontSize: 13, color: c.headMuted)),
                   ],
                 ),
               ),
@@ -481,7 +482,7 @@ class _Hero extends StatelessWidget {
               FilledButton(
                 style: FilledButton.styleFrom(
                     backgroundColor: c.saffron,
-                    foregroundColor: const Color(0xFF2A1646),
+                    foregroundColor: c.onSaffron,
                     minimumSize: const Size(0, 44),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14))),

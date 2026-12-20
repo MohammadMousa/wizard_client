@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/cart_item.dart';
 import '../models/quote.dart';
+import '../widgets/shop_closed_note.dart';
 import '../utils/layout.dart';
 import '../web_layout/web_shop.dart';
 import '../router/app_router.dart';
@@ -94,6 +95,7 @@ class _CartScreenState extends State<CartScreen> with CartActions {
               // A cart the offers bring down to nothing due is not an order.
               zeroDue: quote != null && !empty && quote.total <= 0,
               canCheckout: !empty &&
+                  cfg.takingOrders &&
                   !flow.busy &&
                   !creatingOrder &&
                   !(quote != null && quote.total <= 0),
@@ -430,6 +432,7 @@ class _CartSummaryCardState extends State<_CartSummaryCard> {
                     ),
                   ),
                 ],
+                const ShopClosedNote(padding: EdgeInsets.only(bottom: 8)),
                 if (widget.zeroDue)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),

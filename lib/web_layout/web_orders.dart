@@ -82,7 +82,7 @@ class _WebOrdersState extends State<WebOrders> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(l10n.ordersFromBranch(widget.branch),
-                      style: const TextStyle(color: Color(0xFFC9BBE0))),
+                      style: TextStyle(color: WizardColors.of(context).headMuted)),
                 ),
             ],
           ),

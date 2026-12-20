@@ -9,6 +9,7 @@ import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
 import '../theme/brand.dart';
+import '../widgets/shop_closed_note.dart';
 import '../utils/cart_actions.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
@@ -39,7 +40,11 @@ class _WebCartPanelState extends State<WebCartPanel> with CartActions {
     final quote = flow.cart.isEmpty ? null : flow.quote;
     final empty = flow.cart.isEmpty;
     final zeroDue = quote != null && quote.total <= 0;
-    final canCheckout = !empty && !flow.busy && !creatingOrder && !zeroDue;
+    final canCheckout = !empty &&
+        !flow.busy &&
+        !creatingOrder &&
+        !zeroDue &&
+        context.watch<StoreConfigService>().takingOrders;
 
     return LayoutBuilder(builder: (context, box) {
       // In a very short window the whole panel scrolls instead.
@@ -124,6 +129,7 @@ class _WebCartPanelState extends State<WebCartPanel> with CartActions {
                           onPressed: flow.removeCoupon,
                         ),
                 ),
+                const ShopClosedNote(padding: EdgeInsets.only(bottom: 8)),
                 if (zeroDue)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),

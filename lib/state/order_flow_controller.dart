@@ -326,6 +326,9 @@ class OrderFlowController extends ChangeNotifier {
       lastError = null;
       ordersPlaced++;
       return order!;
+    } on StoreNotTakingOrdersException {
+      lastError = null; // the screens say this in the customer's words
+      rethrow;
     } on ApiException catch (e) {
       lastError = e.message;
       rethrow;

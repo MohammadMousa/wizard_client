@@ -130,6 +130,30 @@ void main() {
         throwsA(isA<StoreNotTakingOrdersException>()));
   });
 
+  test('a plan without online ordering closes the shop the same way', () async {
+    addTearDown(() => storeConfigService.setTakingOrders(true));
+    final (api, _) = fake(
+        {'error': 'FEATURE_NOT_IN_PLAN', 'feature': 'ONLINE_ORDERING'},
+        status: 403);
+    await expectLater(
+        api.createOrder('id', [CartItem(productId: 1, name: {}, quantity: 1)]),
+        throwsA(isA<StoreNotTakingOrdersException>()));
+    expect(storeConfigService.takingOrders, isFalse);
+  });
+
+  test('the public brand says whether the shop takes orders, and its look',
+      () async {
+    AppConfig.companyCodeForTest = 'second-co';
+    final (api, _) = fake({'takingOrders': false, 'themeKey': 'ocean-dark'});
+    final brand = (await api.publicBrand())!;
+    expect(brand.takingOrders, isFalse);
+    expect(brand.themeKey, 'ocean-dark');
+    // A server without the two fields: open, in Wizard's own look.
+    final old = (await fake({'nameEn': 'Shop'}).$1.publicBrand())!;
+    expect(old.takingOrders, isTrue);
+    expect(old.themeKey, isNull);
+  });
+
   test('a visitor names the company on the calls open to visitors', () async {
     AppConfig.companyCodeForTest = 'second-co';
     final (api, seen) = fake([]);

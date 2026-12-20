@@ -12,6 +12,7 @@ import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
 import '../theme/brand.dart';
+import '../widgets/shop_closed_note.dart';
 import '../utils/last_order.dart';
 import '../utils/layout.dart';
 import '../utils/locale_name.dart';
@@ -127,6 +128,9 @@ class _HomeScreenState extends State<HomeScreen> {
         HeadSheet(
           header: const _HomeHeader(),
           body: CustomScrollView(slivers: [
+            const SliverToBoxAdapter(
+                child: ShopClosedNote(
+                    padding: EdgeInsets.fromLTRB(20, 16, 20, 0))),
             if (last != null && last.items.isNotEmpty)
               SliverToBoxAdapter(child: _OrderAgain(order: last)),
             SliverToBoxAdapter(
@@ -243,7 +247,7 @@ class _HomeHeader extends StatelessWidget {
               onPressed: () => localeService.setLocale(
                   lang == 'ar' ? const Locale('en') : const Locale('ar')),
               child: Text(lang == 'ar' ? 'EN' : 'عربي',
-                  style: const TextStyle(color: Color(0xFFC9BBE0))),
+                  style: TextStyle(color: WizardColors.of(context).headMuted)),
             ),
             const SizedBox(width: 4),
             Tooltip(

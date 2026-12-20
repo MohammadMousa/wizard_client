@@ -108,6 +108,9 @@ class WizardColors extends ThemeExtension<WizardColors> {
         (theme.brightness == Brightness.dark ? dark : light);
   }
 
+  /// Secondary text on the header.
+  Color get headMuted => Color.lerp(topbarInk, topbar, .18)!;
+
   @override
   WizardColors copyWith() => this;
 
@@ -164,19 +167,27 @@ class Brand {
     );
   }
 
-  static ColorScheme scheme(Brightness b) {
-    final c = b == Brightness.dark ? WizardColors.dark : WizardColors.light;
+  static ColorScheme scheme(Brightness b, [WizardColors? colors]) {
     final dark = b == Brightness.dark;
-    return ColorScheme.fromSeed(seedColor: WizardColors.light.plum2, brightness: b)
+    final c = colors ?? (dark ? WizardColors.dark : WizardColors.light);
+    Color tint(Color over) => Color.lerp(c.sheet, over, dark ? .28 : .16)!;
+    return ColorScheme.fromSeed(
+            seedColor: colors?.plum ?? WizardColors.light.plum2, brightness: b)
         .copyWith(
       primary: c.plum,
       onPrimary: c.onPlum,
-      primaryContainer: dark ? const Color(0xFF3F2A63) : const Color(0xFFE8DEF8),
+      primaryContainer: colors != null
+          ? tint(c.plum)
+          : (dark ? const Color(0xFF3F2A63) : const Color(0xFFE8DEF8)),
       onPrimaryContainer: c.ink,
       secondary: c.saffron,
       onSecondary: c.onSaffron,
-      secondaryContainer: dark ? const Color(0xFF4A3300) : const Color(0xFFFFEFC7),
-      onSecondaryContainer: dark ? const Color(0xFFFFE2A3) : const Color(0xFF3D2A00),
+      secondaryContainer: colors != null
+          ? tint(c.saffron)
+          : (dark ? const Color(0xFF4A3300) : const Color(0xFFFFEFC7)),
+      onSecondaryContainer: colors != null
+          ? c.ink
+          : (dark ? const Color(0xFFFFE2A3) : const Color(0xFF3D2A00)),
       surface: c.sheet,
       onSurface: c.ink,
       onSurfaceVariant: c.ink2,
@@ -193,9 +204,12 @@ class Brand {
   }
 }
 
-ThemeData buildBrandTheme(Brightness brightness, {bool arabic = false}) {
-  final scheme = Brand.scheme(brightness);
-  final c = brightness == Brightness.dark ? WizardColors.dark : WizardColors.light;
+/// [colors] is a company's own look; null is Wizard's.
+ThemeData buildBrandTheme(Brightness brightness,
+    {bool arabic = false, WizardColors? colors}) {
+  final scheme = Brand.scheme(brightness, colors);
+  final c = colors ??
+      (brightness == Brightness.dark ? WizardColors.dark : WizardColors.light);
   RoundedRectangleBorder round(double r, [BorderSide side = BorderSide.none]) =>
       RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(r), side: side);

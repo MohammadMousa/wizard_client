@@ -13,6 +13,7 @@ import '../state/order_flow_controller.dart';
 import '../state/locale_service.dart';
 import '../state/store_config_service.dart';
 import '../theme/brand.dart';
+import '../widgets/shop_closed_note.dart';
 import '../utils/bidi.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
@@ -218,6 +219,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final selectedAddress = _selected(flow);
     final delivery = method == 'FREE_SHIPPING';
     final canPlace = !_placing &&
+        context.watch<StoreConfigService>().takingOrders &&
         !flow.busy &&
         quote != null &&
         quote.total > 0 &&
@@ -401,7 +403,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 child: ListView(
                                   padding: const EdgeInsets.fromLTRB(
                                       24, 24, 12, 24),
-                                  children: choices,
+                                  children: [const ShopClosedNote(
+                                      padding: EdgeInsets.only(bottom: 12)), ...choices],
                                 ),
                               ),
                               SizedBox(

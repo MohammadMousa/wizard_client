@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
+import '../state/store_config_service.dart';
 import '../models/address.dart';
 import '../models/auth_session.dart';
 import '../models/cart_item.dart';
@@ -13,6 +14,7 @@ import '../models/payment_method.dart';
 import '../models/product.dart';
 import '../models/product_page.dart';
 import '../models/quote.dart';
+import '../models/shop_brand.dart';
 import '../models/store.dart';
 import '../models/user_profile.dart';
 import '../models/telegram_request.dart';
@@ -366,7 +368,7 @@ class ApiClient {
   /// GET /api/public/brand — the shop's name in each language and the full
   /// address of its logo (null when it has none). Null when the call fails
   /// or the deployment names no company: the app then says "Wizard".
-  Future<({Map<String, dynamic> name, String? logoUrl})?> publicBrand() async {
+  Future<ShopBrand?> publicBrand() async {
     final code = AppConfig.companyCode;
     if (code.isEmpty) return null;
     final resp = await _send(() => _http.get(_uri('/api/public/brand')
@@ -381,6 +383,8 @@ class ApiClient {
     };
     final logo = text('logoUrl');
     return (
+      takingOrders: body['takingOrders'] != false,
+      themeKey: text('themeKey').isEmpty ? null : text('themeKey'),
       name: name,
       logoUrl: logo.isEmpty
           ? null
@@ -713,9 +717,15 @@ class ApiClient {
 
   // ---- Cart / order ----------------------------------------------------
 
-  /// 403 SUBSCRIPTION_SUSPENDED: the company cannot take new orders.
+  /// 403 on a new order: the company is suspended, or its plan has no
+  /// online ordering.
   void _throwIfStoreClosed(http.Response resp, String msg) {
-    if (resp.statusCode == 403 && _errorCode(resp) == 'SUBSCRIPTION_SUSPENDED') {
+    if (resp.statusCode != 403) return;
+    final code = _errorCode(resp);
+    if (code == 'SUBSCRIPTION_SUSPENDED' ||
+        (code == 'FEATURE_NOT_IN_PLAN' &&
+            _field(resp, 'feature') == 'ONLINE_ORDERING')) {
+      storeConfigService.setTakingOrders(false);
       throw StoreNotTakingOrdersException(403, msg);
     }
   }
@@ -727,10 +737,12 @@ class ApiClient {
     }
   }
 
-  String? _errorCode(http.Response resp) {
+  String? _errorCode(http.Response resp) => _field(resp, 'error');
+
+  String? _field(http.Response resp, String key) {
     try {
       final body = jsonDecode(resp.body);
-      return body is Map ? body['error']?.toString() : null;
+      return body is Map ? body[key]?.toString() : null;
     } on FormatException {
       return null;
     }

@@ -60,8 +60,9 @@ class PageHeader extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(subtitle!,
-                          style: const TextStyle(
-                              fontSize: 14, color: Color(0xFFC9BBE0))),
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: WizardColors.of(context).headMuted)),
                     ),
                 ],
               ),

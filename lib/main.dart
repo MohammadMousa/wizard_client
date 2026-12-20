@@ -25,6 +25,7 @@ import 'state/startup_connection.dart';
 import 'widgets/connection_gate_overlay.dart';
 import 'state/store_config_service.dart';
 import 'theme/brand.dart';
+import 'theme/company_themes.dart';
 
 void main() {
   // Diagnostic-only: catches any uncaught Dart error anywhere in the app
@@ -74,9 +75,15 @@ void main() {
     ); // fire-and-forget warm-up — pays the DNS/TCP/TLS cost now, not at checkout
     await _resolveStartupConfig(apiClient);
     // The shop's brand; without it the header keeps saying "Wizard".
-    unawaited(apiClient.publicBrand().then((b) {
-      if (b != null) storeConfigService.setBrand(b.name, b.logoUrl);
-    }).catchError((_) {}));
+    void readBrand() => unawaited(apiClient.publicBrand().then((b) {
+          if (b != null) storeConfigService.applyBrand(b);
+        }).catchError((_) {}));
+    readBrand();
+    // A shop that stopped taking orders is asked again (the server keeps its
+    // answer for five minutes), so it reopens without a reload.
+    Timer.periodic(const Duration(minutes: 5), (_) {
+      if (!storeConfigService.takingOrders) readBrand();
+    });
     runApp(WizardApp(apiClient: apiClient));
   }, (error, stack) {
     TraceLog.log('Uncaught zone error: $error\n$stack');
@@ -94,6 +101,9 @@ Future<void> _resolveStartupConfig(ApiClient apiClient) async {
   if (persistedStoreId != null) {
     storeConfigService.setStoreId(persistedStoreId, persist: false);
   }
+
+  // The last look seen, so the app does not open in another one first.
+  storeConfigService.setThemeKey(LocalPrefs.companyThemeKey);
 
   final persistedLocale = LocalPrefs.locale;
   if (persistedLocale != null) {
@@ -153,14 +163,18 @@ class WizardApp extends StatelessWidget {
           final shopName = context
               .watch<StoreConfigService>()
               .shopName(locale.languageCode);
+          final look = CompanyTheme.of(
+              context.watch<StoreConfigService>().themeKey);
           return MaterialApp(
             // The browser tab says the shop's name in the current language.
             onGenerateTitle: (_) => shopName.isEmpty ? 'Wizard' : shopName,
             debugShowCheckedModeBanner: false,
             theme: buildBrandTheme(Brightness.light,
-                arabic: locale.languageCode == 'ar'),
+                arabic: locale.languageCode == 'ar',
+                colors: look?.colors(Brightness.light)),
             darkTheme: buildBrandTheme(Brightness.dark,
-                arabic: locale.languageCode == 'ar'),
+                arabic: locale.languageCode == 'ar',
+                colors: look?.colors(Brightness.dark)),
             themeMode: context.watch<ThemeService>().mode,
             locale: locale,
             supportedLocales: const [Locale('en'), Locale('ar')],
