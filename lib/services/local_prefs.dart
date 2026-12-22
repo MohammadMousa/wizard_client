@@ -157,4 +157,11 @@ class LocalPrefs {
   static bool get darkTheme => _p.getBool(_kDarkTheme) ?? false;
   static Future<void> setDarkTheme(bool value) =>
       _p.setBool(_kDarkTheme, value);
+
+  /// Marketplace build: the company the customer last picked.
+  static const _kMarketplaceCompany = 'wizard.marketplace_company';
+  static String? get marketplaceCompany => _p.getString(_kMarketplaceCompany);
+  static Future<void> setMarketplaceCompany(String? value) => value == null
+      ? _p.remove(_kMarketplaceCompany)
+      : _p.setString(_kMarketplaceCompany, value);
 }

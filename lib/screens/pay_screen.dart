@@ -98,9 +98,12 @@ class _PayScreenState extends State<PayScreen> {
     try {
       final mode = browsingModeService.mode.name.toUpperCase();
       final storeId = authService.sessionStoreId ?? storeConfigService.storeId;
-      _methods = await context
-          .read<ApiClient>()
-          .getPaymentMethods(mode: mode, storeId: storeId);
+      // Cash on delivery is chosen on the invoice page, not here.
+      _methods = (await context
+              .read<ApiClient>()
+              .getPaymentMethods(mode: mode, storeId: storeId))
+          .where((m) => !m.isCashOnDelivery)
+          .toList();
     } catch (_) {
       _loadError = 'Could not load payment methods.';
     }

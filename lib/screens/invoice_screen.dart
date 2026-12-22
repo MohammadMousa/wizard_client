@@ -248,6 +248,33 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     }
   }
 
+  Future<void> _chooseCashOnDelivery() async {
+    if (_launchingSession) return;
+    setState(() {
+      _launchingSession = true;
+      _sessionError = null;
+    });
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final order = await context
+          .read<OrderFlowController>()
+          .chooseCashOnDelivery(forOrder: widget.orderId);
+      if (mounted) setState(() => _order = order);
+    } on UnknownApiException catch (e) {
+      if (mounted) {
+        setState(() => _sessionError =
+            e.statusCode == 400 ? l10n.codUnavailable : e.message);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() =>
+            _sessionError = e is ApiException ? e.message : l10n.codUnavailable);
+      }
+    } finally {
+      if (mounted) setState(() => _launchingSession = false);
+    }
+  }
+
   void _openPaymentSheet(Uri url) {
     setState(() => _sheetOpen = true);
     showPaymentSheet(context, url).whenComplete(() async {
@@ -535,6 +562,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       'simulated' => Icons.credit_card, // the demo card payment
       'stripe' => Icons.credit_card,
       'myfatoorah' => Icons.account_balance_outlined,
+      'cash_on_delivery' => Icons.payments_outlined,
       _ => method.provider == 'REDIRECT'
           ? Icons.open_in_browser_outlined
           : Icons.payment_outlined,
@@ -698,7 +726,36 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             const SizedBox(height: 12),
           ],
 
+          if (order.cashOnDelivery) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.local_shipping_outlined,
+                    color: scheme.onPrimaryContainer),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.codPlacedTitle,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: scheme.onPrimaryContainer)),
+                        const SizedBox(height: 4),
+                        Text(l10n.codPlacedBody,
+                            style: TextStyle(color: scheme.onPrimaryContainer)),
+                      ]),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+          ],
           // Payment method selection label
+          if (!order.cashOnDelivery)
           Text(
             l10n.invoiceSelectPayment,
             style: Theme.of(context)
@@ -709,7 +766,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           const SizedBox(height: 12),
 
           // Payment method grid
-          if (_methods.isEmpty)
+          if (order.cashOnDelivery)
+            const SizedBox.shrink()
+          else if (_methods.isEmpty)
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
@@ -735,7 +794,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                           : () {
                               TraceLog.log(
                                   'Invoice: manual pick ${method.key} (${method.provider})');
-                              if (method.provider == 'SIMULATED') {
+                              if (method.isCashOnDelivery) {
+                                _chooseCashOnDelivery();
+                              } else if (method.provider == 'SIMULATED') {
                                 _showDemoCardSheet(method);
                               } else {
                                 _payWithRedirect(method);
@@ -895,8 +956,9 @@ class _InvoiceHeaderCard extends StatelessWidget {
         statusColor = scheme.outline;
         statusLabel = l10n.invoiceCancelled;
       default:
-        statusColor = scheme.error;
-        statusLabel = l10n.invoiceUnpaid;
+        statusColor = order.cashOnDelivery ? Brand.warn : scheme.error;
+        statusLabel =
+            order.cashOnDelivery ? l10n.codStatus : l10n.invoiceUnpaid;
     }
 
     final isNormal = browsingModeService.mode == BrowsingMode.normal;

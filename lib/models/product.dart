@@ -15,6 +15,10 @@ class ProductUnit {
     this.priceExVat,
   });
 
+  /// The price the company shows to customers, with or without VAT.
+  double? shownPrice({required bool withVat}) =>
+      withVat ? priceWithVat : priceExVat;
+
   factory ProductUnit.fromJson(Map<String, dynamic> json) => ProductUnit(
         id: json['id'] as int,
         name: {

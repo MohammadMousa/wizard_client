@@ -144,9 +144,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Preferences'), findsOneWidget);
     expect(find.text('Session info'), findsNothing);
-    await tester.tap(find.text('Order updates'));
-    await tester.pump();
-    expect(find.text('Not available yet'), findsOneWidget);
+    // Signed out: there are no notifications to set up.
+    expect(find.text('Order updates'), findsNothing);
     await tester.tap(find.text('Delivery'));
     await tester.pumpAndSettle();
     expect(LocalPrefs.defaultShippingMethod, 'FREE_SHIPPING');

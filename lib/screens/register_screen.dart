@@ -73,103 +73,113 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Branding header
-                CircleAvatar(
-                  radius: 40,
-                  backgroundColor: scheme.primaryContainer,
-                  child: Icon(Icons.person_add_outlined, size: 40, color: scheme.onPrimaryContainer),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.authRegisterTitle,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 32),
-                // Form card
-                Card(
-                  elevation: 0,
-                  color: scheme.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextField(
-                          controller: _username,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          decoration: InputDecoration(
-                            labelText: l10n.authUsername,
-                            prefixIcon: const Icon(Icons.person_outline),
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _password,
-                          obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            labelText: l10n.authPassword,
-                            prefixIcon: const Icon(Icons.key_outlined),
-                            border: const OutlineInputBorder(),
-                            suffixIcon: IconButton(
-                              icon: Icon(_obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined),
-                              onPressed: () =>
-                                  setState(() => _obscurePassword = !_obscurePassword),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Branding header
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: scheme.primaryContainer,
+                    child: Icon(Icons.person_add_outlined,
+                        size: 40, color: scheme.onPrimaryContainer),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.authRegisterTitle,
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 32),
+                  // Form card
+                  Card(
+                    elevation: 0,
+                    color: scheme.surface,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            controller: _username,
+                            textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            decoration: InputDecoration(
+                              labelText: l10n.authUsername,
+                              prefixIcon: const Icon(Icons.person_outline),
+                              border: const OutlineInputBorder(),
                             ),
                           ),
-                        ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: scheme.errorContainer,
-                              borderRadius: BorderRadius.circular(8),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _password,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              labelText: l10n.authPassword,
+                              prefixIcon: const Icon(Icons.key_outlined),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined),
+                                onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword),
+                              ),
                             ),
-                            child: Text(
-                              _error!,
-                              style: TextStyle(color: scheme.onErrorContainer),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: scheme.errorContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                _error!,
+                                style:
+                                    TextStyle(color: scheme.onErrorContainer),
+                              ),
                             ),
+                          ],
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _submitting ? null : _submit,
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            child: _submitting
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2))
+                                : Text(l10n.authRegisterCta,
+                                    style: const TextStyle(fontSize: 16)),
                           ),
                         ],
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _submitting ? null : _submit,
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
-                          child: _submitting
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(l10n.authRegisterCta, style: const TextStyle(fontSize: 16)),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () {
-                    final returnTo = ModalRoute.of(context)?.settings.arguments as String?;
-                    Navigator.of(context).pushReplacementNamed(Routes.login, arguments: returnTo);
-                  },
-                  child: Text(l10n.authSwitchToLogin),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () {
+                      final returnTo =
+                          ModalRoute.of(context)?.settings.arguments as String?;
+                      Navigator.of(context).pushReplacementNamed(Routes.login,
+                          arguments: returnTo);
+                    },
+                    child: Text(l10n.authSwitchToLogin),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

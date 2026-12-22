@@ -1,5 +1,6 @@
 {
   "API_BASE_URL": "http://192.168.1.100:8082",
   "COMPANY_CODE": "",
-  "LOGGING": "true"
+  "LOGGING": "true",
+  "MARKETPLACE": false
 }

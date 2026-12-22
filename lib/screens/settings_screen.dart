@@ -6,6 +6,10 @@ import '../config/app_config.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../router/app_router.dart';
 import '../services/api_client.dart';
+import '../state/notice_service.dart';
+import '../utils/save_file.dart';
+import '../state/order_flow_controller.dart';
+import '../widgets/delete_account_dialog.dart';
 import '../services/app_info.dart';
 import '../services/local_prefs.dart';
 import '../state/app_lock.dart';
@@ -92,6 +96,65 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _loggingOut = false;
 
+  /// The customer's saved choice for order updates; null until it loads, or
+  /// when the account has none (staff).
+  bool? _orderUpdates;
+
+  /// Saved cards are shown only when the company takes Stripe or the
+  /// customer already has some.
+  bool _showCards = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final token = authService.token;
+    if (token != null) {
+      context
+          .read<ApiClient>()
+          .noticePreferences(token)
+          .then((p) {
+            if (mounted) setState(() => _orderUpdates = p['orderUpdates']);
+          })
+          .catchError((_) {});
+      _checkCards(token);
+    }
+  }
+
+  Future<void> _checkCards(String token) async {
+    final api = context.read<ApiClient>();
+    try {
+      final cards = await api.savedCards(token);
+      var show = cards.isNotEmpty;
+      if (!show) {
+        final storeId =
+            authService.sessionStoreId ?? storeConfigService.storeId;
+        final methods = await api.getPaymentMethods(
+            mode: browsingModeService.mode.name.toUpperCase(),
+            storeId: storeId);
+        show = methods.any((m) => m.key == 'stripe');
+      }
+      if (mounted) setState(() => _showCards = show);
+    } catch (_) {}
+  }
+
+  Future<void> _setOrderUpdates(bool value, AppLocalizations l10n) async {
+    final token = authService.token;
+    if (token == null) return;
+    final before = _orderUpdates;
+    setState(() => _orderUpdates = value);
+    try {
+      final saved = await context
+          .read<ApiClient>()
+          .noticePreferences(token, changes: {'orderUpdates': value});
+      if (mounted) setState(() => _orderUpdates = saved['orderUpdates'] ?? value);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _orderUpdates = before);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.noticesPrefFailed)));
+    }
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     final api = context.read<ApiClient>();
@@ -99,6 +162,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await authService.logout(api);
     authService.resolveDefaultStore(api); // fire-and-forget
     navigator.pushNamedAndRemoveUntil(Routes.landing, (r) => false);
+  }
+
+  /// Fetches everything the shop holds about the customer and hands it over
+  /// as my-data.json (a download on the web, the share sheet on a phone).
+  Future<void> _downloadData(AppLocalizations l10n) async {
+    final token = authService.token;
+    if (token == null) return;
+    final api = context.read<ApiClient>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final json = await api.exportMyData(token);
+      await saveTextFile('my-data.json', json);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
+    }
   }
 
   Future<void> _toggleLock(AppLocalizations l10n) async {
@@ -123,15 +201,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final loggedIn = auth.isLoggedIn;
     final shipping = LocalPrefs.defaultShippingMethod ?? 'PICKUP';
 
-    SettingsRow soon(IconData icon, String label) => SettingsRow(
-        icon: icon, label: label, onTap: () => showNotImplemented(context));
-    SettingsRow toggle(IconData icon, String label) => SettingsRow(
-          icon: icon,
-          label: label,
-          onTap: () => showNotImplemented(context),
-          control: Switch(
-              value: false, onChanged: (_) => showNotImplemented(context)),
-        );
 
     final groups = <Widget>[
       if (account)
@@ -145,7 +214,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.receipt_long_outlined,
                 label: l10n.navOrders,
                 onTap: () => _open(Routes.orders)),
-            soon(Icons.credit_card_outlined, l10n.settingsPaymentMethods),
+            if (_showCards)
+              SettingsRow(
+                  icon: Icons.credit_card_outlined,
+                  label: l10n.settingsPaymentMethods,
+                  onTap: () => _open(Routes.cards)),
             SettingsRow(
                 icon: Icons.devices_outlined,
                 label: l10n.sessionsTitle,
@@ -211,11 +284,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
       ]),
-      SettingsGroup(title: l10n.settingsNotifications, children: [
-        toggle(Icons.inventory_2_outlined, l10n.notifyOrders),
-        toggle(Icons.local_offer_outlined, l10n.notifyOffers),
-        toggle(Icons.shopping_bag_outlined, l10n.notifyCart),
-      ]),
+      // Offers and cart reminders have nothing to send yet, so they are not
+      // shown.
+      if (account && loggedIn)
+        SettingsGroup(title: l10n.settingsNotifications, children: [
+          SettingsRow(
+            icon: Icons.notifications_none,
+            label: l10n.noticesTitle,
+            onTap: () => _open(Routes.notices),
+            control: Row(mainAxisSize: MainAxisSize.min, children: [
+              ListenableBuilder(
+                listenable: noticeService,
+                builder: (_, __) => noticeService.unread > 0
+                    ? Badge(label: Text('${noticeService.unread}'))
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right),
+            ]),
+          ),
+          if (_orderUpdates != null)
+            SettingsRow(
+              icon: Icons.inventory_2_outlined,
+              label: l10n.notifyOrders,
+              onTap: () => _setOrderUpdates(!_orderUpdates!, l10n),
+              control: Switch(
+                  value: _orderUpdates!,
+                  onChanged: (v) => _setOrderUpdates(v, l10n)),
+            ),
+        ]),
       if (account && loggedIn)
         SettingsGroup(title: l10n.settingsPrivacy, children: [
           if (appLock.supported)
@@ -227,12 +324,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: appLock.enabled,
                   onChanged: (_) => _toggleLock(l10n)),
             ),
-          soon(Icons.download_outlined, l10n.settingsDownloadData),
+          SettingsRow(
+              icon: Icons.download_outlined,
+              label: l10n.settingsDownloadData,
+              onTap: () => _downloadData(l10n)),
           SettingsRow(
               icon: Icons.delete_outline,
               label: l10n.settingsDeleteAccount,
               destructive: true,
-              onTap: () => showNotImplemented(context)),
+              onTap: () => showDeleteAccountDialog(
+                  context,
+                  context.read<ApiClient>(),
+                  context.read<OrderFlowController>())),
         ]),
       SettingsGroup(title: l10n.settingsHelp, children: [
         SettingsRow(

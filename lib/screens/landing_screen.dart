@@ -7,7 +7,10 @@ import '../state/browsing_mode_service.dart';
 import '../state/store_config_service.dart';
 import '../utils/locale_name.dart';
 import '../utils/scan_actions.dart';
+import '../config/app_config.dart';
+import '../state/marketplace_service.dart';
 import 'home_screen.dart';
+import 'marketplace_home_screen.dart';
 import '../widgets/wizard_app_bar.dart';
 import '../widgets/wizard_bottom_nav.dart';
 
@@ -16,6 +19,11 @@ class LandingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Marketplace build: the customer picks a company before any shop opens.
+    if (AppConfig.isMarketplace &&
+        !context.watch<MarketplaceService>().hasCompany) {
+      return const MarketplaceHomeScreen();
+    }
     return switch (context.watch<BrowsingModeService>().mode) {
       BrowsingMode.normal => const HomeScreen(),
       BrowsingMode.shopping => const _ScanLanding(),

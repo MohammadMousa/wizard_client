@@ -9,6 +9,8 @@ import '../screens/checkout_screen.dart';
 import '../screens/invoice_screen.dart';
 import '../screens/landing_screen.dart';
 import '../screens/login_screen.dart';
+import '../screens/cards_screen.dart';
+import '../screens/notices_screen.dart';
 import '../screens/orders_screen.dart';
 import '../screens/pay_screen.dart';
 import '../screens/product_detail_screen.dart';
@@ -99,6 +101,8 @@ class Routes {
   static const storePicker = '/store-picker';
   static const invoice = '/invoice';
   static const orders = '/orders';
+  static const notices = '/notices';
+  static const cards = '/cards';
   static const addresses = '/addresses';
   static const profile = '/profile';
   static const about = '/about';
@@ -182,6 +186,12 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         break;
       case Routes.success:
         page = const SuccessScreen();
+        break;
+      case Routes.cards:
+        page = const CardsScreen();
+        break;
+      case Routes.notices:
+        page = const NoticesScreen();
         break;
       case Routes.settings:
         page = const SettingsScreen();

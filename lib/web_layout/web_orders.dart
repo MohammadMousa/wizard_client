@@ -217,7 +217,11 @@ class _RowState extends State<_Row> {
       'PAID' => (c.goodBg, c.good, l10n.invoicePaid),
       'PENDING' => (Brand.warnBg, Brand.warn, l10n.invoicePending),
       'CANCELLED' => (c.sheet2, c.ink3, l10n.invoiceCancelled),
-      _ => (Brand.warnBg, Brand.warn, l10n.invoiceUnpaid),
+      _ => (
+          Brand.warnBg,
+          Brand.warn,
+          order.cashOnDelivery ? l10n.codStatus : l10n.invoiceUnpaid
+        ),
     };
     final created =
         DateTime.tryParse(order.createdAt ?? _order.createdAt ?? '');

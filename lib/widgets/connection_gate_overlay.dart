@@ -44,6 +44,27 @@ class ConnectionGateOverlay extends StatelessWidget {
   }
 }
 
+/// Counts taps that follow each other closely; [tap] says when enough came.
+class QuickTaps {
+  final int needed;
+  final Duration maxGap;
+  int _count = 0;
+  DateTime? _last;
+
+  QuickTaps({this.needed = 3, this.maxGap = const Duration(seconds: 1)});
+
+  bool tap(DateTime now) {
+    _count =
+        (_last != null && now.difference(_last!) <= maxGap) ? _count + 1 : 1;
+    _last = now;
+    if (_count >= needed) {
+      _count = 0;
+      return true;
+    }
+    return false;
+  }
+}
+
 class _GateCard extends StatefulWidget {
   const _GateCard();
 
@@ -52,20 +73,12 @@ class _GateCard extends StatefulWidget {
 }
 
 class _GateCardState extends State<_GateCard> {
-  // Hidden way in: 15 quick taps on the title, each within 1 s of the last.
-  static const _tapsNeeded = 15;
-  static const _maxGap = Duration(seconds: 1);
-  int _taps = 0;
-  DateTime? _last;
+  // Hidden way in: a few quick taps on the cloud icon.
+  final _taps = QuickTaps();
 
-  void _onTitleTap() {
-    final now = DateTime.now();
-    _taps =
-        (_last != null && now.difference(_last!) <= _maxGap) ? _taps + 1 : 1;
-    _last = now;
-    if (_taps >= _tapsNeeded) {
-      _taps = 0;
-      startupConnection.openConnectionScreen();
+  void _onIconTap() {
+    if (_taps.tap(DateTime.now())) {
+      startupConnection.openConnectionScreen(customOn: true);
     }
   }
 
@@ -118,30 +131,32 @@ class _GateCardState extends State<_GateCard> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _onTitleTap,
-                        child: Row(
-                          children: [
-                            if (s.probing)
-                              const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2.5),
-                              )
-                            else
-                              Icon(Icons.cloud_off,
-                                  size: 22, color: scheme.error),
-                            const SizedBox(width: 12),
-                            Text(
-                              s.probing
-                                  ? 'Connecting to server…'
-                                  : 'Connection failed',
-                              style: Theme.of(context).textTheme.titleMedium,
+                      Row(
+                        children: [
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _onIconTap,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: s.probing
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2.5),
+                                    )
+                                  : Icon(Icons.cloud_off,
+                                      size: 22, color: scheme.error),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            s.probing
+                                ? 'Connecting to server…'
+                                : 'Connection failed',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 14),
                       Text(

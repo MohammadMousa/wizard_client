@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wizard_client/l10n/generated/app_localizations.dart';
 import 'package:wizard_client/models/product.dart';
+import 'package:wizard_client/screens/product_detail_screen.dart';
 import 'package:wizard_client/services/api_client.dart';
 import 'package:wizard_client/services/local_prefs.dart';
 import 'package:wizard_client/state/catalog_service.dart';
@@ -61,5 +62,54 @@ void main() {
     expect(find.textContaining('10.00', findRichText: true), findsNothing);
     // The details did arrive.
     expect(find.textContaining('From the details'), findsOneWidget);
+  });
+
+  testWidgets('the product screen follows the VAT setting', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await LocalPrefs.init();
+    storeConfigService.setPricesExcludeVat(true);
+    addTearDown(() => storeConfigService.setPricesExcludeVat(false));
+    final api = ApiClient(
+        baseUrl: 'http://x',
+        httpClient: MockClient((_) async => http.Response(
+            jsonEncode({
+              'id': 1,
+              'barcode': '1',
+              'name': {'en': 'Water'},
+              'price': 2.00,
+              'active': true,
+              'units': [
+                {
+                  'id': 7,
+                  'name': 'Box',
+                  'factor': 6,
+                  'priceWithVat': 13.80,
+                  'priceExVat': 12.00,
+                }
+              ],
+            }),
+            200)));
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        Provider.value(value: api),
+        ChangeNotifierProvider.value(value: storeConfigService),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProductDetailScreen(
+            product: Product(
+                id: 1,
+                barcode: '1',
+                name: {'en': 'Water'},
+                price: 2.00,
+                active: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Box'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12.00'), findsNWidgets(2));
+    expect(find.textContaining('13.80'), findsNothing);
   });
 }

@@ -25,6 +25,27 @@ class AppConfig {
   @visibleForTesting
   static set companyCodeForTest(String code) => _runtimeCompanyCode = code;
 
+  static const _buildMarketplace = bool.fromEnvironment('MARKETPLACE');
+  static bool _runtimeMarketplace = false;
+  static bool _marketplaceMode = false;
+
+  /// True for the marketplace build: `MARKETPLACE=true` (or `"marketplace":
+  /// true` in the web config.json) and no company code of its own. The
+  /// customer picks the company at runtime; the look stays Wizard's own.
+  /// Fixed once at startup by [resolveMarketplace]; choosing a company later
+  /// does not turn it off.
+  static bool get isMarketplace => _marketplaceMode;
+
+  /// Call once at startup, after [loadRuntimeConfig].
+  static void resolveMarketplace() => _marketplaceMode =
+      (_buildMarketplace || _runtimeMarketplace) && companyCode.isEmpty;
+
+  /// The marketplace customer's pick; '' returns to the company list.
+  static void setCompanyCode(String code) => _runtimeCompanyCode = code.trim();
+
+  @visibleForTesting
+  static set marketplaceForTest(bool value) => _marketplaceMode = value;
+
   /// The company this deployment sells for, sent with sign-in and registration.
   /// Empty on a single-company server. Web: `companyCode` in config.json;
   /// otherwise `--dart-define=COMPANY_CODE=...`.
@@ -47,6 +68,8 @@ class AppConfig {
       final data = json.decode(utf8.decode(res.bodyBytes));
       final code = data is Map ? data['companyCode'] : null;
       if (code is String) _runtimeCompanyCode = code.trim();
+      _runtimeMarketplace =
+          data is Map && (data['marketplace'] == true || data['marketplace'] == 'true');
       final url = (data is Map ? data['apiBaseUrl'] : null) as String?;
       if (url != null && url.trim().startsWith('http')) {
         _runtimeApiBaseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');

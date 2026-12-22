@@ -365,6 +365,17 @@ class OrderFlowController extends ChangeNotifier {
     }
   }
 
+  /// Chooses cash on delivery for the order and reads it back: it stays
+  /// CREATED, with [WizardOrder.cashOnDelivery] true.
+  Future<WizardOrder> chooseCashOnDelivery({String? forOrder}) async {
+    final id = forOrder ?? orderId;
+    if (id == null) {
+      throw StateError('chooseCashOnDelivery() called before checkout()');
+    }
+    await _api.chooseCashOnDelivery(id);
+    return refreshOrder(forOrder: id);
+  }
+
   Future<WizardOrder> refreshOrder({String? forOrder}) async {
     final id = forOrder ?? orderId;
     if (id == null) {
@@ -413,7 +424,11 @@ class OrderFlowController extends ChangeNotifier {
       throw StateError('createPaymentSession() called before checkout()');
     }
     return _api.createPaymentSession(id,
-        provider: provider, providerMode: providerMode);
+        provider: provider,
+        providerMode: providerMode,
+        // A signed-in customer paying by Stripe sees their saved cards on
+        // its page and may save this one.
+        saveCard: provider == 'stripe' && authService.isLoggedIn);
   }
 
   // ---- Reset ------------------------------------------------------------

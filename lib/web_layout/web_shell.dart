@@ -10,7 +10,10 @@ import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
 import '../state/theme_service.dart';
+import '../config/app_config.dart';
 import '../theme/brand.dart';
+import '../widgets/company_chip.dart';
+import '../widgets/notice_bell.dart';
 import '../utils/layout.dart';
 import '../utils/locale_name.dart';
 import '../utils/money.dart';
@@ -309,6 +312,10 @@ class _Header extends StatelessWidget {
                 ]),
               ),
               SizedBox(width: roomy ? 20 : 12),
+              if (AppConfig.isMarketplace && AppConfig.companyCode.isNotEmpty) ...[
+                CompanyChip(compact: !roomy),
+                SizedBox(width: roomy ? 20 : 12),
+              ],
               if (roomy && branch.isNotEmpty) ...[
                 tool(
                   Row(mainAxisSize: MainAxisSize.min, children: [
@@ -391,6 +398,10 @@ class _Header extends StatelessWidget {
                         size: 20, color: Colors.white),
                     () => openSection(context, BottomNavTab.orders),
                     l10n.navOrders),
+                const SizedBox(width: 8),
+              ],
+              if (auth.isLoggedIn) ...[
+                tool(const NoticeBell(), () {}, l10n.noticesTitle),
                 const SizedBox(width: 8),
               ],
               tool(

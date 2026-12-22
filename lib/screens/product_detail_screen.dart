@@ -30,7 +30,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     // List responses carry no units; the single-product call does.
     if (product.units.isEmpty) {
       context.read<ApiClient>().getProductDetail(product.id).then((p) {
-        if (mounted) setState(() => product = p);
+        // Keep the list's price: the details answer carries the price without
+        // VAT, while lists carry the price the company shows to customers.
+        if (mounted) {
+          setState(() => product = p.copyWith(price: widget.product.price));
+        }
       }).catchError((_) {});
     }
   }
@@ -40,6 +44,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final name = localeName(product.name, localeService.locale.languageCode);
+    final cfg = context.watch<StoreConfigService>();
+    final currency = cfg.storeCurrency;
+    final withVat = cfg.vatEnabled && !cfg.pricesExcludeVat;
+    final shownPrice = unit == null
+        ? product.price
+        : (unit!.shownPrice(withVat: withVat) ?? product.price * unit!.factor);
     return Scaffold(
       appBar: AppBar(title: Text(name)),
       body: Padding(
@@ -62,8 +72,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Text(name, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              formatMoney(unit?.priceWithVat ?? product.price,
-                  context.watch<StoreConfigService>().storeCurrency),
+              formatMoney(shownPrice, currency),
               style: theme.textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
             ),
@@ -82,7 +91,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ChoiceChip(
                       label: Text(
                           '${localeName(u.name, localeService.locale.languageCode)}'
-                          '${u.priceWithVat != null ? ' · ${formatMoney(u.priceWithVat!, context.watch<StoreConfigService>().storeCurrency)}' : ''}'),
+                          '${u.shownPrice(withVat: withVat) != null ? ' · ${formatMoney(u.shownPrice(withVat: withVat)!, currency)}' : ''}'),
                       selected: unit?.id == u.id,
                       onSelected: (_) => setState(() => unit = u),
                     ),

@@ -19,6 +19,8 @@ import 'state/browsing_mode_service.dart';
 import 'state/catalog_service.dart';
 import 'state/theme_service.dart';
 import 'state/locale_service.dart';
+import 'state/marketplace_service.dart';
+import 'state/notice_service.dart';
 import 'state/order_flow_controller.dart';
 import 'state/permission_service.dart';
 import 'state/startup_connection.dart';
@@ -57,6 +59,8 @@ void main() {
     await AppInfo.init();
     await AppConfig.initConnection();
     await AppConfig.loadRuntimeConfig();
+    AppConfig.resolveMarketplace();
+    if (AppConfig.isMarketplace) marketplaceService.restore();
     const loggingDefine = bool.fromEnvironment('LOGGING');
     if (loggingDefine && !LocalPrefs.loggingEnabled) {
       await LocalPrefs.setLoggingEnabled(true);
@@ -78,15 +82,24 @@ void main() {
     await _resolveStartupConfig(apiClient);
     await appLock.init();
     // The shop's brand; without it the header keeps saying "Wizard".
+    // The marketplace keeps Wizard's own look and name: it only learns
+    // whether the open shop takes orders.
     void readBrand() => unawaited(apiClient.publicBrand().then((b) {
-          if (b != null) storeConfigService.applyBrand(b);
+          if (b == null) return;
+          if (AppConfig.isMarketplace) {
+            storeConfigService.setTakingOrders(b.takingOrders);
+          } else {
+            storeConfigService.applyBrand(b);
+          }
         }).catchError((_) {}));
     readBrand();
+    if (AppConfig.isMarketplace) unawaited(marketplaceService.load(apiClient));
     // A shop that stopped taking orders is asked again (the server keeps its
     // answer for five minutes), so it reopens without a reload.
     Timer.periodic(const Duration(minutes: 5), (_) {
       if (!storeConfigService.takingOrders) readBrand();
     });
+    noticeService.watch(apiClient);
     runApp(WizardApp(apiClient: apiClient));
   }, (error, stack) {
     TraceLog.log('Uncaught zone error: $error\n$stack');
@@ -106,11 +119,16 @@ Future<void> _resolveStartupConfig(ApiClient apiClient) async {
   }
 
   // The last look seen, so the app does not open in another one first.
-  storeConfigService.setThemeKey(LocalPrefs.companyThemeKey);
+  if (!AppConfig.isMarketplace) {
+    storeConfigService.setThemeKey(LocalPrefs.companyThemeKey);
+  }
 
   final persistedLocale = LocalPrefs.locale;
   if (persistedLocale != null) {
     localeService.setLocale(Locale(persistedLocale), persist: false);
+  } else if (AppConfig.isMarketplace) {
+    // Arabic first, until the customer picks a language.
+    localeService.setLocale(const Locale('ar'), persist: false);
   }
 
   // Auth resolution — reuses the shared apiClient passed in (see main()'s
@@ -129,6 +147,9 @@ Future<void> _resolveStartupConfig(ApiClient apiClient) async {
   final reachError = await apiClient.probe();
   if (reachError != null) {
     startupConnection.begin(apiClient, reachError);
+  } else if (AppConfig.isMarketplace && AppConfig.companyCode.isEmpty) {
+    // Nothing to sign in to until the customer picks a company.
+    authService.applyConfig(await apiClient.getConfig());
   } else {
     await authService.resolveStartupAuth(apiClient, browsingModeService.mode);
   }
@@ -156,6 +177,8 @@ class WizardApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: localeService),
         ChangeNotifierProvider.value(value: authService),
         ChangeNotifierProvider.value(value: permissionService),
+        ChangeNotifierProvider.value(value: marketplaceService),
+        ChangeNotifierProvider.value(value: noticeService),
       ],
       // Builder, not MaterialApp directly — MaterialApp needs a context
       // BELOW MultiProvider's providers to `watch` LocaleService for the

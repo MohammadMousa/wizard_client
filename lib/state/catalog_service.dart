@@ -37,6 +37,13 @@ class CatalogService extends ChangeNotifier {
 
   List<Category> get categories => _categories;
 
+  /// Forgets the old company's categories (marketplace switch).
+  void clear() {
+    _categories = [];
+    _storeId = null;
+    notifyListeners();
+  }
+
   Future<void> load(ApiClient api, int storeId) async {
     if (storeId == _storeId && (_categories.isNotEmpty || _loading)) return;
     _storeId = storeId;

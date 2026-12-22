@@ -34,6 +34,10 @@ class WizardOrder {
   final double shippingAmount;
   final Address? shippingAddress;
 
+  /// The customer chose to pay on delivery. The order stays CREATED until
+  /// staff record the money, and stays true after it is PAID.
+  final bool cashOnDelivery;
+
   const WizardOrder({
     required this.orderId,
     this.wasCreated,
@@ -58,6 +62,7 @@ class WizardOrder {
     this.shippingMethod,
     this.shippingAmount = 0.0,
     this.shippingAddress,
+    this.cashOnDelivery = false,
   });
 
   factory WizardOrder.fromJson(Map<String, dynamic> json) => WizardOrder(
@@ -88,5 +93,6 @@ class WizardOrder {
         shippingAddress: json['shippingAddress'] is Map<String, dynamic>
             ? Address.fromJson(json['shippingAddress'] as Map<String, dynamic>)
             : null,
+        cashOnDelivery: json['cashOnDelivery'] == true,
       );
 }

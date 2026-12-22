@@ -13,6 +13,9 @@ import '../models/pay_result.dart';
 import '../models/payment_method.dart';
 import '../models/product.dart';
 import '../models/product_page.dart';
+import '../models/saved_card.dart';
+import '../models/app_notice.dart';
+import '../models/marketplace_company.dart';
 import '../models/quote.dart';
 import '../models/shop_brand.dart';
 import '../models/store.dart';
@@ -365,6 +368,22 @@ class ApiClient {
     throw UnknownApiException(resp.statusCode, msg);
   }
 
+  /// GET /api/public/marketplace/companies — the companies that opted in to
+  /// be listed. Empty when the call fails.
+  Future<List<MarketplaceCompany>> marketplaceCompanies() async {
+    final resp = await _send(
+        () => _http.get(_uri('/api/public/marketplace/companies')));
+    if (resp.statusCode != 200) return const [];
+    final body = jsonDecode(utf8.decode(resp.bodyBytes));
+    if (body is! List) return const [];
+    return [
+      for (final e in body)
+        if (e is Map && (e['companyCode'] as String?)?.isNotEmpty == true)
+          MarketplaceCompany.fromJson(
+              Map<String, dynamic>.from(e), (p) => _uri(p).toString()),
+    ];
+  }
+
   /// GET /api/public/brand — the shop's name in each language and the full
   /// address of its logo (null when it has none). Null when the call fails
   /// or the deployment names no company: the app then says "Wizard".
@@ -482,6 +501,126 @@ class ApiClient {
 
     throw ProfileException(resp.statusCode, msg,
         code: text('error'), field: text('field'));
+  }
+
+  /// GET /api/notifications — the customer's notices, newest first. Page
+  /// with [beforeId].
+  Future<({int unread, List<AppNotice> items})> notices(String token,
+      {bool unreadOnly = false, int limit = 50, int? beforeId}) async {
+    final resp = await _send(() => _http.get(
+        _uri('/api/notifications').replace(queryParameters: {
+          'unreadOnly': '$unreadOnly',
+          'limit': '$limit',
+          if (beforeId != null) 'beforeId': '$beforeId',
+        }),
+        headers: _headers(token: token)));
+    if (resp.statusCode == 200) {
+      final body = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+      return (
+        unread: (body['unreadCount'] as num?)?.toInt() ?? 0,
+        items: [
+          for (final e in body['items'] as List? ?? const [])
+            AppNotice.fromJson(Map<String, dynamic>.from(e as Map))
+        ],
+      );
+    }
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  Future<void> markNoticeRead(String token, int id) =>
+      _noticePost(token, '/api/notifications/$id/read');
+
+  Future<void> markAllNoticesRead(String token) =>
+      _noticePost(token, '/api/notifications/read-all');
+
+  Future<void> _noticePost(String token, String path) async {
+    final resp = await _once(
+        () => _http.post(_uri(path), headers: _headers(token: token)));
+    if (resp.statusCode == 204 || resp.statusCode == 200) return;
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  /// GET or PUT /api/notifications/preferences. [changes] sends only the
+  /// fields given; the answer is the full set. Staff accounts get 403.
+  Future<Map<String, bool>> noticePreferences(String token,
+      {Map<String, bool>? changes}) async {
+    final uri = _uri('/api/notifications/preferences');
+    final resp = changes == null
+        ? await _send(() => _http.get(uri, headers: _headers(token: token)))
+        : await _once(() => _http.put(uri,
+            headers: _headers(token: token), body: jsonEncode(changes)));
+    if (resp.statusCode == 200) {
+      final body = jsonDecode(resp.body) as Map<String, dynamic>;
+      return {
+        for (final e in body.entries)
+          if (e.value is bool) e.key: e.value as bool
+      };
+    }
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  /// GET /api/profile/cards — the cards saved with the shop's card provider.
+  /// Empty when there are none or the company takes no such provider.
+  Future<List<SavedCard>> savedCards(String token) async {
+    final resp = await _send(() => _http.get(_uri('/api/profile/cards'),
+        headers: _headers(token: token)));
+    if (resp.statusCode == 200) {
+      return [
+        for (final e in jsonDecode(resp.body) as List)
+          SavedCard.fromJson(Map<String, dynamic>.from(e as Map))
+      ];
+    }
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  Future<void> deleteSavedCard(String token, String id) async {
+    final resp = await _once(() => _http.delete(
+        _uri('/api/profile/cards/${Uri.encodeComponent(id)}'),
+        headers: _headers(token: token)));
+    if (resp.statusCode == 204 || resp.statusCode == 200) return;
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  /// GET /api/profile/export — everything the shop holds about the customer,
+  /// as the JSON text the server built (no confirmation step).
+  Future<String> exportMyData(String token) async {
+    final resp = await _send(() => _http.get(_uri('/api/profile/export'),
+        headers: _headers(token: token)));
+    if (resp.statusCode == 200) return utf8.decode(resp.bodyBytes);
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  /// DELETE /api/profile/account — erases the customer's personal data at
+  /// once. [password] is needed only for an account that has one. A refusal
+  /// is a [ProfileException] whose code is CONFIRM_REQUIRED, PASSWORD_REQUIRED,
+  /// PASSWORD_WRONG, NOT_A_CUSTOMER, OPEN_ORDERS or CREDIT_BALANCE.
+  Future<void> deleteAccount(String token, {String? password}) async {
+    final resp = await _once(() => _http.delete(_uri('/api/profile/account'),
+        headers: _headers(token: token),
+        body: jsonEncode({
+          'confirm': true,
+          if (password != null && password.isNotEmpty) 'password': password,
+        })));
+    if (resp.statusCode == 204 || resp.statusCode == 200) return;
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 401) throw UnauthorizedException(401, msg);
+    String? code;
+    try {
+      code = (jsonDecode(resp.body) as Map<String, dynamic>)['error'] as String?;
+    } catch (_) {}
+    throw ProfileException(resp.statusCode, msg, code: code);
   }
 
   /// A 401 here means a wrong current password as often as an ended session,
@@ -941,18 +1080,41 @@ class ApiClient {
   // POST /api/orders/{id}/payment-session
   // providerMode: 'REDIRECT' (browser redirect).
   Future<PaymentSessionResult> createPaymentSession(String orderId,
-      {required String provider, required String providerMode}) async {
+      {required String provider,
+      required String providerMode,
+      bool saveCard = false}) async {
     final resp = await _send(
       () => _http.post(
         _uri('/api/orders/$orderId/payment-session'),
         headers: _headers(),
-        body: jsonEncode({'provider': provider, 'providerMode': providerMode}),
+        body: jsonEncode({
+          'provider': provider,
+          'providerMode': providerMode,
+          // The card page then lists the saved cards and offers to save this
+          // one (the provider's own consent box).
+          if (saveCard) 'saveCard': true,
+        }),
       ),
     );
     if (resp.statusCode == 200) {
       return PaymentSessionResult.fromJson(
           jsonDecode(resp.body) as Map<String, dynamic>);
     }
+    final msg = _extractMessage(resp);
+    if (resp.statusCode == 404) throw OrderNotFoundException(404, msg);
+    if (resp.statusCode == 409) throw OrderAlreadyPaidException(409, msg);
+    throw UnknownApiException(resp.statusCode, msg);
+  }
+
+  /// POST /api/orders/{id}/cash-on-delivery — the customer pays on delivery
+  /// instead of online. Harmless to repeat. 400 COD_NOT_AVAILABLE when the
+  /// shop has it switched off; 409 when the order is already paid or
+  /// cancelled.
+  Future<void> chooseCashOnDelivery(String orderId) async {
+    final resp = await _send(() => _http.post(
+        _uri('/api/orders/$orderId/cash-on-delivery'),
+        headers: _headers()));
+    if (resp.statusCode == 200) return;
     final msg = _extractMessage(resp);
     if (resp.statusCode == 404) throw OrderNotFoundException(404, msg);
     if (resp.statusCode == 409) throw OrderAlreadyPaidException(409, msg);

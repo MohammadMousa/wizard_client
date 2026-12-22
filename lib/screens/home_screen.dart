@@ -11,7 +11,10 @@ import '../state/catalog_service.dart';
 import '../state/locale_service.dart';
 import '../state/order_flow_controller.dart';
 import '../state/store_config_service.dart';
+import '../config/app_config.dart';
 import '../theme/brand.dart';
+import '../widgets/company_chip.dart';
+import '../widgets/notice_bell.dart';
 import '../widgets/shop_closed_note.dart';
 import '../utils/last_order.dart';
 import '../utils/layout.dart';
@@ -80,7 +83,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final tokenChanged = token != _token;
     _storeId = store;
     _token = token;
-    if (store == null) return;
+    if (store == null) {
+      // Another company's branch is gone; its products must not linger.
+      if (storeChanged && _products != null) setState(() => _products = null);
+      return;
+    }
     if (storeChanged) {
       catalogService.load(context.read<ApiClient>(), store);
       _loadProducts(store);
@@ -243,6 +250,7 @@ class _HomeHeader extends StatelessWidget {
                 ),
               ),
             ),
+            const NoticeBell(),
             TextButton(
               onPressed: () => localeService.setLocale(
                   lang == 'ar' ? const Locale('en') : const Locale('ar')),
@@ -269,6 +277,12 @@ class _HomeHeader extends StatelessWidget {
               ),
             ),
           ]),
+          if (AppConfig.isMarketplace && AppConfig.companyCode.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CompanyChip()),
+          ],
           const SizedBox(height: 20),
           // Aligned first, so the narrower width can apply and wrap the line.
           Align(

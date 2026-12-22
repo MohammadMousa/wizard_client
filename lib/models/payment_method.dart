@@ -23,7 +23,12 @@ class PaymentMethod {
   /// showcase and development servers offer (no money is taken; a production
   /// server never lists it). Cash and card terminals are taken by staff, and
   /// QR links belong to tills.
-  bool get isSupported => provider == 'REDIRECT' || provider == 'SIMULATED';
+  bool get isSupported =>
+      provider == 'REDIRECT' || provider == 'SIMULATED' || isCashOnDelivery;
+
+  /// The customer pays the courier or the shop when the order arrives; the
+  /// order stays unpaid until staff record the money.
+  bool get isCashOnDelivery => provider == 'COD';
 
   factory PaymentMethod.fromJson(Map<String, dynamic> json) => PaymentMethod(
         id: json['id'] as int,

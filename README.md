@@ -6,7 +6,7 @@ REST API.
 
 Built with Flutter: web first, then Android (Linux for development). Arabic and English, right-to-left aware.
 
-[![Watch the Wizard overview video](https://img.youtube.com/vi/MHzkpqlXWlg/maxresdefault.jpg)](https://youtu.be/MHzkpqlXWlg)
+[![Watch the Wizard overview video](https://img.youtube.com/vi/CQsAerFCw7w/maxresdefault.jpg)](https://youtu.be/CQsAerFCw7w)
 
 *The Wizard system in a video.*
 
@@ -14,7 +14,7 @@ Built with Flutter: web first, then Android (Linux for development). Arabic and 
 
 ![The shop on a wide screen: categories, product photos and the cart with its offers side by side](docs/screenshots/01-web-shop.png)
 
-*Categories, products and the cart share one page, so adding a product never leaves the list.*
+*Categories, products and the cart share one page, so adding a product never leaves the list. The shop wears its company's name, logo and colors.*
 
 ## On a phone
 
@@ -27,6 +27,17 @@ Built with Flutter: web first, then Android (Linux for development). Arabic and 
 |:---:|:---:|
 | <img src="docs/screenshots/04-phone-checkout.png" width="230" alt="Checkout with pickup or free delivery and the delivery address"> | <img src="docs/screenshots/05-phone-invoice.png" width="230" alt="Paid invoice with its items, discount and delivery address"> |
 | Pickup at the branch or delivery to a saved address. | The paid invoice, ready to download or share. |
+
+## Marketplace build
+
+![The marketplace home page: a card with the logo and name of each listed company](docs/screenshots/06-marketplace-picker.png)
+
+*One build for several companies: it keeps Wizard's look, lists the companies that opted in, and opens the one picked.*
+
+| Inside a company's shop |
+|:---:|
+| <img src="docs/screenshots/07-marketplace-phone.png" width="230" alt="A company's shop inside the Wizard look, with a header chip showing the company"> |
+| The chip in the header shows the company and switches to another. |
 
 ## What customers can do
 
@@ -68,9 +79,15 @@ flutter analyze
 |---|---|---|
 | Server address | `apiBaseUrl` | `API_BASE_URL` |
 | Company | `companyCode` | `COMPANY_CODE` |
+| Marketplace | `marketplace` (`true`) | `MARKETPLACE` (`true`) |
 
 Leave the company code empty on a single-company server. On a server with several companies, each deployment of the app
 serves one company: set its code.
+
+Alternatively, a marketplace build (`MARKETPLACE` true and no company code) keeps Wizard's own look and name. Its home
+page lists the companies that opted in to be listed, the customer opens one shop from there, and a chip in the header
+switches to another. Browsing and the cart are anonymous and sign-in comes at checkout. Accounts stay per company, and
+one cart holds one company's items, so switching with items in the cart asks to clear it.
 
 Android builds read a settings file from `config/` (git-ignored; copy a `*.example.json`) and run through
 `scripts/build_release.sh <env>`. A release needs `android/key.properties` with Wizard's own signing key.
@@ -79,9 +96,10 @@ Android builds read a settings file from `config/` (git-ignored; copy a `*.examp
 
 - Signed-out browsing needs a backend that allows it (`docs/anonymous-browsing.md` in the backend repository). Only
   branches marked public are shown.
-- Payment is online only; there is no cash on delivery yet.
-- Notifications, saved payment methods, data download and account deletion are listed in Settings but not available
-  yet.
+- Payment is online, or cash on delivery when the company has switched it on.
+- Data download, account deletion, notifications and saved cards work against a backend that offers them.
+  Notifications are an in-app list the app asks for; there is no push yet. Saved cards are for Stripe: the card page
+  offers to save the card, and Settings lists and removes the saved ones.
 - The rating link works once the app is published in Google Play.
 - The terms, privacy, FAQ and support entries work once the company has published them.
 - Orders show whether they are paid. Preparation and delivery progress are not tracked yet.

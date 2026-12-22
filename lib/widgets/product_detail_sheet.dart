@@ -93,11 +93,8 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
     final qty = flow.cart
         .where((x) => x.productId == _product.id && x.unitId == _unit?.id)
         .fold<int>(0, (s, x) => s + x.quantity);
-    final unitPrice = _unit == null
-        ? null
-        : (cfg.vatEnabled && !cfg.pricesExcludeVat
-            ? _unit!.priceWithVat
-            : _unit!.priceExVat);
+    final withVat = cfg.vatEnabled && !cfg.pricesExcludeVat;
+    final unitPrice = _unit?.shownPrice(withVat: withVat);
     final shownPrice = _unit == null
         ? _product.price
         : (unitPrice ?? _product.price * _unit!.factor);
@@ -108,9 +105,7 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
         .where((x) => x.id == categoryId)
         .firstOrNull;
     final description = localeName(_product.description, lang);
-    final vatNote = cfg.vatEnabled && !cfg.pricesExcludeVat
-        ? l10n.vatIncluded
-        : null;
+    final vatNote = withVat ? l10n.vatIncluded : null;
 
     final buttonStyle = FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(54),
